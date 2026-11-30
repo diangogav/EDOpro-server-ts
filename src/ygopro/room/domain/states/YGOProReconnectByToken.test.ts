@@ -87,6 +87,7 @@ describe("YGOProWaitingState — reconnection token issuance at match start", ()
 			id: 77,
 			noReconnect,
 			allPlayersReady: true,
+			isPlayersFull: true,
 			players: [host, guest],
 			clients: [host, guest],
 			getTeamPlayers: jest.fn((team: number) => [team === 0 ? host : guest]),

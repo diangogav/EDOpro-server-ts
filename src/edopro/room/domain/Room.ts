@@ -508,6 +508,18 @@ export class Room extends YgoRoom {
 		return this._players.every((player) => player.isReady);
 	}
 
+	/**
+	 * Whether the seats allow the duel to start (Multirole `ValidateDuelistsSetup`):
+	 * every seat taken, or in a relay duel at least one duelist on each team.
+	 */
+	get duelistsSeated(): boolean {
+		if (!this.isRelay) {
+			return this._players.length === this.team0 + this.team1;
+		}
+
+		return [0, 1].every((team) => this._players.some((player) => player.team === team));
+	}
+
 	get kick(): Client[] {
 		return this._kick;
 	}

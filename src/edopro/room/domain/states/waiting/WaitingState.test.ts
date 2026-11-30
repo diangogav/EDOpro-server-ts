@@ -214,6 +214,8 @@ describe("WaitingState", () => {
 	it("should handle TRY_START command", () => {
 		const message = {} as ClientMessage;
 		Object.defineProperty(mockRoom, "allPlayersReady", { value: true });
+		Object.defineProperty(mockRoom, "duelistsSeated", { value: true });
+		Object.assign(mockClient, { host: true });
 
 		// Setup clients for teams
 		const t0 = new Client({} as any) as jest.Mocked<Client>;
@@ -229,6 +231,36 @@ describe("WaitingState", () => {
 		expect(mockRoom.createMatchUnsafe).toHaveBeenCalled();
 		expect(mockRoom.rpsUnsafe).toHaveBeenCalled();
 		expect(t0.sendMessage).toHaveBeenCalled(); // DuelStart, RPSChoose
+	});
+
+	it("ignores TRY_START from a player who is not the host", () => {
+		Object.defineProperty(mockRoom, "allPlayersReady", { value: true });
+		Object.defineProperty(mockRoom, "duelistsSeated", { value: true });
+		Object.assign(mockClient, { host: false });
+
+		mockEmitter.emit(
+			Commands.TRY_START as unknown as string,
+			{} as ClientMessage,
+			mockRoom,
+			mockClient,
+		);
+
+		expect(mockRoom.createMatchUnsafe).not.toHaveBeenCalled();
+	});
+
+	it("ignores TRY_START while a duelist seat is empty", () => {
+		Object.defineProperty(mockRoom, "allPlayersReady", { value: true });
+		Object.defineProperty(mockRoom, "duelistsSeated", { value: false });
+		Object.assign(mockClient, { host: true });
+
+		mockEmitter.emit(
+			Commands.TRY_START as unknown as string,
+			{} as ClientMessage,
+			mockRoom,
+			mockClient,
+		);
+
+		expect(mockRoom.createMatchUnsafe).not.toHaveBeenCalled();
 	});
 
 	it("should handle UPDATE_DECK command", async () => {
