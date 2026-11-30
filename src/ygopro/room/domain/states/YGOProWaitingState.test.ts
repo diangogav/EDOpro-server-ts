@@ -769,3 +769,32 @@ describe("YGOProWaitingState.handleToDuel (spectator -> player)", () => {
 		});
 	});
 });
+
+describe("YGOProWaitingState.handleTryStart", () => {
+	function setup(room: { isPlayersFull: boolean; allPlayersReady: boolean }) {
+		const eventEmitter = new EventEmitter();
+		new YGOProWaitingState(
+			makeAdmitToRoom() as unknown as AdmitToRoom,
+			eventEmitter,
+			makeLogger(),
+			{ build: jest.fn() } as unknown as YGOProDeckCreator,
+			{ validate: jest.fn() } as unknown as YGOProDeckValidator,
+		);
+		const mockRoom = { reservedDuel: false, clients: [], ...room } as unknown as YGOProRoom;
+		const host = { host: true, logger: makeLogger() } as unknown as YGOProClient;
+		return { eventEmitter, mockRoom, host };
+	}
+
+	it("ignores the host's start while a seat is empty, even if the players present are ready", () => {
+		const { eventEmitter, mockRoom, host } = setup({ isPlayersFull: false, allPlayersReady: true });
+		const startMatch = jest.spyOn(
+			YGOProWaitingState.prototype as unknown as { startMatch: () => void },
+			"startMatch",
+		);
+
+		eventEmitter.emit(Commands.TRY_START as unknown as string, {} as ClientMessage, mockRoom, host);
+
+		expect(startMatch).not.toHaveBeenCalled();
+		startMatch.mockRestore();
+	});
+});

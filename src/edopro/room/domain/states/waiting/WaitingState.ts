@@ -149,7 +149,8 @@ export class WaitingState extends EdoproRoomState {
 		room.mutex.runExclusive(() => {
 			player.logger.info("WaitingState: TRY_START");
 
-			if (!room.allPlayersReady) {
+			// Multirole: only the host starts, with every duelist seated and ready.
+			if (!player.host || !room.duelistsSeated || !room.allPlayersReady) {
 				return;
 			}
 

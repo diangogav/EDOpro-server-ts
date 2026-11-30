@@ -10,7 +10,7 @@ import { YGOProClient } from "../../../client/domain/YGOProClient";
 import { resolveJoinerIdentityWithTimeout } from "../resolveJoinerIdentityWithTimeout";
 import { YGOProRoom } from "../YGOProRoom";
 import { findMidDuelReconnectingPlayer } from "@shared/room/domain/findMidDuelReconnectingPlayer";
-import { YGOProCtosHandResult } from "ygopro-msg-encode";
+import { HandResult, YGOProCtosHandResult } from "ygopro-msg-encode";
 import { Team } from "@shared/room/Team";
 import { YGOProRoomState } from "../YGOProRoomState";
 import { ReconnectionTokenIssuer } from "@shared/room/domain/reconnect/ReconnectionTokenIssuer";
@@ -181,9 +181,11 @@ export class YGOProRockPaperScissorState extends YGOProRoomState {
 
 		const data = new YGOProCtosHandResult().fromPayload(message.data);
 
-		// if (data.res < HandResult.ROCK || data.res > HandResult.PAPER) {
-		// 	return;
-		// }
+		// An out-of-range hand would make getRPSWinner fall through to team 0.
+		if (data.res < HandResult.ROCK || data.res > HandResult.PAPER) {
+			player.logger.warn(`handleRPSChoice: ignoring invalid hand ${data.res}`);
+			return;
+		}
 
 		const team = player.team;
 		if (team < Team.PLAYER || team > Team.OPPONENT) {

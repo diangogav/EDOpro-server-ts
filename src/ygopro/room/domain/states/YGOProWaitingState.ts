@@ -231,7 +231,8 @@ export class YGOProWaitingState extends YGOProRoomState {
 			return;
 		}
 
-		if (!room.allPlayersReady) {
+		// srvpro2: every seat taken and ready, not only the players present.
+		if (!room.isPlayersFull || !room.allPlayersReady) {
 			return;
 		}
 

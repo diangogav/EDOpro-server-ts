@@ -78,6 +78,16 @@ export class YGOProChoosingOrderState extends YGOProRoomState {
 	private handleTurnChoice(message: ClientMessage, room: YGOProRoom, player: YGOProClient): void {
 		player.logger.info("handleTurnChoice");
 
+		// Only the duelist who won the RPS (or lost the previous duel) decides.
+		// Compared by seat: a reconnection replaces the client object.
+		const chooser = room.clientWhoChoosesTurn;
+		if (!chooser || chooser.position !== player.position) {
+			player.logger.warn(
+				"handleTurnChoice: ignoring a turn choice from a player who does not choose",
+			);
+			return;
+		}
+
 		const data = new YGOProCtosTpResult().fromPayload(message.data);
 		const turn = data.res;
 

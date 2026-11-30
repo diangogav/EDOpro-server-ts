@@ -88,6 +88,16 @@ export class ChossingOrderState extends EdoproRoomState {
 	private handle(message: ClientMessage, room: Room, player: Client): void {
 		player.logger.info("CHOSSING_ORDER: TURN_CHOICE");
 
+		// Multirole: only the turn chooser decides. Compared by seat, as the
+		// rest of this state does: a reconnection replaces the client object.
+		const chooser = room.clientWhoChoosesTurn;
+		if (!chooser || chooser.position !== player.position) {
+			player.logger.warn(
+				"CHOSSING_ORDER: ignoring a turn choice from a player who does not choose",
+			);
+			return;
+		}
+
 		const turn = message.data.readInt8();
 		const team = (<Client | undefined>room.players.find((client) => client === player))?.team;
 
