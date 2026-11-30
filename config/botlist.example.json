@@ -134,5 +134,40 @@
 		"name": "Necromancer",
 		"deck": "PilotNecromancer",
 		"hidden": true
+	},
+	{
+		"name": "AdvFenn",
+		"deck": "AdvFenn",
+		"hidden": true
+	},
+	{
+		"name": "AdvCeniza",
+		"deck": "AdvCeniza",
+		"hidden": true
+	},
+	{
+		"name": "AdvFarolero",
+		"deck": "AdvFarolero",
+		"hidden": true
+	},
+	{
+		"name": "AdvPina",
+		"deck": "AdvPina",
+		"hidden": true
+	},
+	{
+		"name": "AdvCascabel",
+		"deck": "AdvCascabel",
+		"hidden": true
+	},
+	{
+		"name": "AdvCarambano",
+		"deck": "AdvCarambano",
+		"hidden": true
+	},
+	{
+		"name": "AdvJengibre",
+		"deck": "AdvJengibre",
+		"hidden": true
 	}
 ]
