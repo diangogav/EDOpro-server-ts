@@ -385,11 +385,7 @@ describe("EloRatingCalculator", () => {
 			expect(tx.insertHistory).toHaveBeenCalledWith(
 				expect.objectContaining({ userId: "player-1", rankId: groupRank.id }),
 			);
-			expect(tx.saveRating).toHaveBeenCalledWith(
-				"player-1",
-				groupRank.id,
-				expect.anything(),
-			);
+			expect(tx.saveRating).toHaveBeenCalledWith("player-1", groupRank.id, expect.anything());
 		});
 
 		// rating_history is UNIQUE on (match_id, user_id, kind, rank_id): one
