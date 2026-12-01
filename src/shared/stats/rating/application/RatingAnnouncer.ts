@@ -99,7 +99,6 @@ export class RatingAnnouncer implements MatchLifecycleHook {
 			ratings = await this.ratingRepository.findMany(
 				eligibility.players.map((player) => player.id),
 				rankId,
-				ctx.season,
 			);
 		} catch (error) {
 			this.logger.warn(
@@ -120,7 +119,7 @@ export class RatingAnnouncer implements MatchLifecycleHook {
 			return;
 		}
 
-		this.snapshots.set(ctx.matchId, MatchRatingSnapshot.create(ratings, rankId, ctx.season));
+		this.snapshots.set(ctx.matchId, MatchRatingSnapshot.create(ratings, rankId));
 
 		const teams = this.groupByTeam(
 			eligibility.players,

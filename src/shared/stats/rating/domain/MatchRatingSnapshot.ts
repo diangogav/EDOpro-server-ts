@@ -3,20 +3,14 @@ import { Rating } from "./Rating";
 export class MatchRatingSnapshot {
 	private readonly ratings: ReadonlyMap<string, Rating>;
 	public readonly rankId: string;
-	public readonly season: number;
 
-	private constructor(ratings: ReadonlyMap<string, Rating>, rankId: string, season: number) {
+	private constructor(ratings: ReadonlyMap<string, Rating>, rankId: string) {
 		this.ratings = ratings;
 		this.rankId = rankId;
-		this.season = season;
 	}
 
-	static create(
-		ratings: ReadonlyMap<string, Rating>,
-		rankId: string,
-		season: number,
-	): MatchRatingSnapshot {
-		return new MatchRatingSnapshot(new Map(ratings), rankId, season);
+	static create(ratings: ReadonlyMap<string, Rating>, rankId: string): MatchRatingSnapshot {
+		return new MatchRatingSnapshot(new Map(ratings), rankId);
 	}
 
 	ratingFor(userId: string): Rating | undefined {

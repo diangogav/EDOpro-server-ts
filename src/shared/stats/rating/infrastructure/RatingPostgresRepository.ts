@@ -6,13 +6,13 @@ import {
 	RatingRepository,
 	RatingTransaction,
 } from "../domain/RatingRepository";
-import { ADVISORY_LOCK_QUERY } from "../../infrastructure/advisoryLockQuery";
+import { ADVISORY_LOCK_QUERY, RATING_LOCK_SCOPE } from "../../infrastructure/advisoryLockQuery";
 import { dataSource } from "../../../../evolution-types/src/data-source";
 
 const LOCK_RATINGS_QUERY = `
 	SELECT user_id AS "userId", rating, games_played AS "gamesPlayed", peak
 	FROM player_ratings
-	WHERE rank_id = $1 AND season = $2 AND user_id = ANY($3)
+	WHERE rank_id = $1 AND user_id = ANY($2)
 	ORDER BY user_id ASC
 	FOR UPDATE
 `;
@@ -22,7 +22,7 @@ const LOCK_RATINGS_QUERY = `
 const FIND_RATINGS_QUERY = `
 	SELECT user_id AS "userId", rating, games_played AS "gamesPlayed", peak
 	FROM player_ratings
-	WHERE rank_id = $1 AND season = $2 AND user_id = ANY($3)
+	WHERE rank_id = $1 AND user_id = ANY($2)
 	ORDER BY user_id ASC
 `;
 
@@ -38,10 +38,11 @@ const INSERT_HISTORY_QUERY = `
 	RETURNING id
 `;
 
+// One row per (user, rank): the rating is continuous, so it carries no season.
 const UPSERT_RATING_QUERY = `
-	INSERT INTO player_ratings (user_id, rank_id, season, rating, games_played, peak)
-	VALUES ($1, $2, $3, $4, $5, $6)
-	ON CONFLICT (user_id, rank_id, season)
+	INSERT INTO player_ratings (user_id, rank_id, rating, games_played, peak)
+	VALUES ($1, $2, $3, $4, $5)
+	ON CONFLICT (user_id, rank_id)
 	DO UPDATE SET rating = EXCLUDED.rating, games_played = EXCLUDED.games_played, peak = EXCLUDED.peak, updated_at = now()
 `;
 
@@ -51,14 +52,13 @@ export class RatingPostgresRepository implements RatingRepository {
 	async transaction<T>(
 		userIds: string[],
 		rankId: string,
-		season: number,
 		work: (ratings: Map<string, Rating>, tx: RatingTransaction) => Promise<T>,
 	): Promise<T> {
 		return dataSource.transaction(async (manager) => {
 			const orderedIds = [...userIds].sort();
 
-			await this.acquireParticipantLocks(manager, orderedIds, rankId, season);
-			const ratings = await this.lockRatings(manager, orderedIds, rankId, season);
+			await this.acquireParticipantLocks(manager, orderedIds, rankId);
+			const ratings = await this.lockRatings(manager, orderedIds, rankId);
 			const tx = new RatingPostgresTransaction(manager);
 
 			return work(ratings, tx);
@@ -66,7 +66,7 @@ export class RatingPostgresRepository implements RatingRepository {
 	}
 
 	// SELECT ... FOR UPDATE cannot lock a row that does not exist yet: for a
-	// player's first rated match in a (rank, season), two concurrent
+	// player's first rated match in a rank, two concurrent
 	// GAME_OVER transactions can both see "no row", both default to
 	// Rating.initialize(), and the later UPSERT overwrites the earlier one —
 	// the projection drops a match while rating_history keeps both. A
@@ -78,10 +78,9 @@ export class RatingPostgresRepository implements RatingRepository {
 		manager: EntityManager,
 		orderedIds: string[],
 		rankId: string,
-		season: number,
 	): Promise<void> {
 		for (const userId of orderedIds) {
-			await manager.query(ADVISORY_LOCK_QUERY, [userId, rankId, season]);
+			await manager.query(ADVISORY_LOCK_QUERY, [userId, rankId, RATING_LOCK_SCOPE]);
 		}
 	}
 
@@ -89,23 +88,14 @@ export class RatingPostgresRepository implements RatingRepository {
 		manager: EntityManager,
 		orderedIds: string[],
 		rankId: string,
-		season: number,
 	): Promise<Map<string, Rating>> {
-		const rows: PlayerRatingRow[] = await manager.query(LOCK_RATINGS_QUERY, [
-			rankId,
-			season,
-			orderedIds,
-		]);
+		const rows: PlayerRatingRow[] = await manager.query(LOCK_RATINGS_QUERY, [rankId, orderedIds]);
 
 		return toRatingsMap(orderedIds, rows);
 	}
 
-	async findMany(userIds: string[], rankId: string, season: number): Promise<Map<string, Rating>> {
-		const rows: PlayerRatingRow[] = await dataSource.query(FIND_RATINGS_QUERY, [
-			rankId,
-			season,
-			userIds,
-		]);
+	async findMany(userIds: string[], rankId: string): Promise<Map<string, Rating>> {
+		const rows: PlayerRatingRow[] = await dataSource.query(FIND_RATINGS_QUERY, [rankId, userIds]);
 
 		return toRatingsMap(userIds, rows);
 	}
@@ -149,11 +139,10 @@ class RatingPostgresTransaction implements RatingTransaction {
 		return rows.length > 0;
 	}
 
-	async saveRating(userId: string, rankId: string, season: number, rating: Rating): Promise<void> {
+	async saveRating(userId: string, rankId: string, rating: Rating): Promise<void> {
 		await this.manager.query(UPSERT_RATING_QUERY, [
 			userId,
 			rankId,
-			season,
 			rating.value,
 			rating.gamesPlayed,
 			rating.peak,

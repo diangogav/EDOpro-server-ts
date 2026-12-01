@@ -77,7 +77,7 @@ describe("EloRatingCalculator", () => {
 				["player-1", Rating.from({ value: 1000, gamesPlayed: 20, peak: 1000 })],
 				["player-2", Rating.from({ value: 1000, gamesPlayed: 20, peak: 1000 })],
 			]);
-			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, work) =>
 				work(ratings, tx),
 			);
 
@@ -91,7 +91,6 @@ describe("EloRatingCalculator", () => {
 			expect(ratingRepository.transaction).toHaveBeenCalledWith(
 				expect.arrayContaining(["player-1", "player-2"]),
 				rank.id,
-				config.season,
 				expect.any(Function),
 			);
 
@@ -117,13 +116,11 @@ describe("EloRatingCalculator", () => {
 			expect(tx.saveRating).toHaveBeenCalledWith(
 				"player-1",
 				rank.id,
-				config.season,
 				Rating.from({ value: 1010, gamesPlayed: 21, peak: 1010 }),
 			);
 			expect(tx.saveRating).toHaveBeenCalledWith(
 				"player-2",
 				rank.id,
-				config.season,
 				Rating.from({ value: 990, gamesPlayed: 21, peak: 1000 }),
 			);
 		});
@@ -195,7 +192,7 @@ describe("EloRatingCalculator", () => {
 				["player-1", RatingMother.create()],
 				["player-2", RatingMother.create()],
 			]);
-			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, work) =>
 				work(ratings, tx),
 			);
 
@@ -217,7 +214,7 @@ describe("EloRatingCalculator", () => {
 				["player-2", RatingMother.create()],
 			]);
 			tx.insertHistory.mockResolvedValue(false);
-			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, work) =>
 				work(ratings, tx),
 			);
 
@@ -241,7 +238,7 @@ describe("EloRatingCalculator", () => {
 				["player-1", Rating.from({ value: 105, gamesPlayed: 20, peak: 1400 })],
 				["player-2", Rating.from({ value: 105, gamesPlayed: 20, peak: 1400 })],
 			]);
-			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, work) =>
 				work(ratings, tx),
 			);
 
@@ -253,16 +250,15 @@ describe("EloRatingCalculator", () => {
 			expect(tx.saveRating).toHaveBeenCalledWith(
 				"player-2",
 				rank.id,
-				config.season,
 				Rating.from({ value: 100, gamesPlayed: 21, peak: 1400 }),
 			);
 
 			const loserEntry = tx.insertHistory.mock.calls
 				.map(([entry]) => entry)
 				.find((entry) => entry.userId === "player-2") as RatingHistoryEntry;
-			const [, , , savedLoserRating] = tx.saveRating.mock.calls.find(
+			const [, , savedLoserRating] = tx.saveRating.mock.calls.find(
 				([userId]) => userId === "player-2",
-			) as [string, string, number, Rating];
+			) as [string, string, Rating];
 
 			expect(loserEntry.previousRating + loserEntry.delta).toBe(savedLoserRating.value);
 		});
@@ -277,7 +273,7 @@ describe("EloRatingCalculator", () => {
 				["player-1", Rating.from({ value: 105, gamesPlayed: 20, peak: 1400 })],
 				["player-2", Rating.from({ value: 105, gamesPlayed: 20, peak: 1400 })],
 			]);
-			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _banList, work) =>
 				work(ratings, tx),
 			);
 
@@ -289,7 +285,6 @@ describe("EloRatingCalculator", () => {
 			expect(tx.saveRating).toHaveBeenCalledWith(
 				"player-1",
 				rank.id,
-				config.season,
 				Rating.from({ value: 115, gamesPlayed: 21, peak: 1400 }),
 			);
 		});
@@ -359,7 +354,7 @@ describe("EloRatingCalculator", () => {
 				name === "TCG Ladder" ? groupRank : rank,
 			);
 			resolveAccounts();
-			ratingRepository.transaction.mockImplementation(async (_userIds, _rankId, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _rankId, work) =>
 				work(
 					new Map<string, Rating>([
 						["player-1", Rating.from({ value: 1000, gamesPlayed: 20, peak: 1000 })],
@@ -377,13 +372,11 @@ describe("EloRatingCalculator", () => {
 			expect(ratingRepository.transaction).toHaveBeenCalledWith(
 				expect.arrayContaining(["player-1", "player-2"]),
 				rank.id,
-				config.season,
 				expect.any(Function),
 			);
 			expect(ratingRepository.transaction).toHaveBeenCalledWith(
 				expect.arrayContaining(["player-1", "player-2"]),
 				groupRank.id,
-				config.season,
 				expect.any(Function),
 			);
 			expect(tx.insertHistory).toHaveBeenCalledWith(
@@ -392,12 +385,7 @@ describe("EloRatingCalculator", () => {
 			expect(tx.insertHistory).toHaveBeenCalledWith(
 				expect.objectContaining({ userId: "player-1", rankId: groupRank.id }),
 			);
-			expect(tx.saveRating).toHaveBeenCalledWith(
-				"player-1",
-				groupRank.id,
-				config.season,
-				expect.anything(),
-			);
+			expect(tx.saveRating).toHaveBeenCalledWith("player-1", groupRank.id, expect.anything());
 		});
 
 		// rating_history is UNIQUE on (match_id, user_id, kind, rank_id): one
@@ -437,7 +425,7 @@ describe("EloRatingCalculator", () => {
 			);
 			resolveAccounts();
 			const store = uniqueHistoryStore();
-			ratingRepository.transaction.mockImplementation(async (_userIds, _rankId, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _rankId, work) =>
 				work(
 					new Map<string, Rating>([
 						["player-1", Rating.from({ value: 1000, gamesPlayed: 20, peak: 1000 })],
@@ -466,7 +454,7 @@ describe("EloRatingCalculator", () => {
 			);
 			resolveAccounts();
 			const store = uniqueHistoryStore();
-			ratingRepository.transaction.mockImplementation(async (_userIds, _rankId, _season, work) =>
+			ratingRepository.transaction.mockImplementation(async (_userIds, _rankId, work) =>
 				work(
 					new Map<string, Rating>([
 						["player-1", Rating.from({ value: 1000, gamesPlayed: 20, peak: 1000 })],

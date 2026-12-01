@@ -527,8 +527,21 @@ async function writeJson(dir: string, name: string, content: unknown): Promise<s
 	return file;
 }
 
+/**
+ * The queries above read and write player_ratings per season. Ratings are
+ * continuous now (one row per user and rank), so this one-off repair of the
+ * October 2026 group window would fail on the missing column. It stays for its
+ * report logic and must be ported before it is run again.
+ */
+function refuseUntilPorted(): void {
+	throw new Error(
+		"backfill-group-window predates continuous Elo (player_ratings has no season) and cannot run as is.",
+	);
+}
+
 async function main(): Promise<void> {
 	const logger = LoggerFactory.getLogger();
+	refuseUntilPorted();
 	const options = parseOptions(process.argv.slice(2));
 
 	const postgres = new PostgresTypeORM();

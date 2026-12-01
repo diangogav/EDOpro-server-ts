@@ -66,6 +66,8 @@ export class EloRatingCalculator implements DomainEventSubscriber<GameOverDomain
 			team: player.team,
 			winner: player.winner,
 		}));
+		// The season dates each history row; the rating itself is continuous
+		// and is read and saved without one.
 		const season = config.season;
 		// Eligibility stays keyed on the raw banlist name; persistence is
 		// keyed by the ranks resolved (or created) once per match. The alias
@@ -80,7 +82,7 @@ export class EloRatingCalculator implements DomainEventSubscriber<GameOverDomain
 		}
 
 		for (const rank of ranks) {
-			await this.ratingRepository.transaction(playerIds, rank.id, season, async (ratings, tx) => {
+			await this.ratingRepository.transaction(playerIds, rank.id, async (ratings, tx) => {
 				const deltas = EloCalculator.deltasFor(ratedPlayers, ratings);
 
 				for (const delta of deltas) {
@@ -111,7 +113,7 @@ export class EloRatingCalculator implements DomainEventSubscriber<GameOverDomain
 					}
 
 					const updatedRating = currentRating.applyDelta(appliedDelta);
-					await tx.saveRating(delta.userId, rank.id, season, updatedRating);
+					await tx.saveRating(delta.userId, rank.id, updatedRating);
 				}
 			});
 		}

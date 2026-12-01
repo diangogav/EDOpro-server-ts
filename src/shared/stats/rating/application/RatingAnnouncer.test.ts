@@ -62,11 +62,11 @@ describe("RatingAnnouncer", () => {
 			await announcer.onMatchStarted(ctx);
 
 			expect(rankRepository.findOrCreateByName).toHaveBeenCalledWith("TCG");
-			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], rank.id, 5);
+			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], rank.id);
 			expect(ctx.announce).toHaveBeenCalledWith("[Rating v1 start] Diango 1050 | Rival 950");
 		});
 
-		it("defaults to the season-start rating (1000) for a player with no row", async () => {
+		it("defaults to the initial rating (1000) for a player with no row", async () => {
 			repository.findMany.mockResolvedValue(new Map());
 			const ctx = makeContext();
 
@@ -381,7 +381,7 @@ describe("RatingAnnouncer", () => {
 			expect(rankGroupResolver.groupsFor).toHaveBeenCalledWith("TCG");
 			expect(rankRepository.findOrCreateByName).toHaveBeenCalledTimes(1);
 			expect(rankRepository.findOrCreateByName).toHaveBeenCalledWith("TCG Advanced", "group");
-			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], groupRank.id, 5);
+			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], groupRank.id);
 			expect(ctx.announce).toHaveBeenCalledWith("[Rating v1 start] Diango 1400 | Rival 1300");
 		});
 
@@ -422,7 +422,7 @@ describe("RatingAnnouncer", () => {
 			await announcer.onMatchStarted(ctx);
 
 			expect(rankRepository.findOrCreateByName).toHaveBeenCalledWith("Genesys");
-			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], rank.id, 5);
+			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], rank.id);
 			expect(ctx.announce).toHaveBeenCalledWith("[Rating v1 start] Diango 1050 | Rival 950");
 		});
 
@@ -449,7 +449,7 @@ describe("RatingAnnouncer", () => {
 			expect(rankGroupResolver.groupsFor).toHaveBeenCalledTimes(1);
 			expect(rankRepository.findOrCreateByName).toHaveBeenCalledTimes(1);
 			expect(repository.findMany).toHaveBeenCalledTimes(1);
-			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], groupRank.id, 5);
+			expect(repository.findMany).toHaveBeenCalledWith(["p1", "p2"], groupRank.id);
 			expect(endCtx.announce).toHaveBeenCalledWith(
 				"[Rating v1 end] Diango 1010 (+10) | Rival 990 (-10)",
 			);
