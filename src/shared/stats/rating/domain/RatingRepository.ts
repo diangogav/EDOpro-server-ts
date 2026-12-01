@@ -26,29 +26,32 @@ export interface RatingTransaction {
 	 */
 	insertHistory(entry: RatingHistoryEntry): Promise<boolean>;
 
-	/** Upserts the derived player_ratings projection for one player. */
-	saveRating(userId: string, rankId: string, season: number, rating: Rating): Promise<void>;
+	/**
+	 * Upserts the derived player_ratings projection for one player. The rating
+	 * is continuous across seasons, so the row carries none.
+	 */
+	saveRating(userId: string, rankId: string, rating: Rating): Promise<void>;
 }
 
 export interface RatingRepository {
 	/**
 	 * Locks every `player_ratings` row for the given users (ordered by
 	 * user_id ascending to avoid lock-order deadlocks between concurrent
-	 * matches sharing a player), defaulting missing rows to a fresh
-	 * season-start rating, then runs `work` inside that same transaction.
+	 * matches sharing a player), defaulting missing rows to the initial
+	 * rating of a player with no rated match in that rank, then runs `work`
+	 * inside that same transaction.
 	 */
 	transaction<T>(
 		userIds: string[],
 		rankId: string,
-		season: number,
 		work: (ratings: Map<string, Rating>, tx: RatingTransaction) => Promise<T>,
 	): Promise<T>;
 
 	/**
 	 * Reads current ratings for the given users without acquiring any row
-	 * lock, defaulting missing rows to a fresh season-start rating. Read-only
+	 * lock, defaulting missing rows to the initial rating. Read-only
 	 * display path — must never interfere with `transaction`'s write-side
 	 * locking.
 	 */
-	findMany(userIds: string[], rankId: string, season: number): Promise<Map<string, Rating>>;
+	findMany(userIds: string[], rankId: string): Promise<Map<string, Rating>>;
 }
