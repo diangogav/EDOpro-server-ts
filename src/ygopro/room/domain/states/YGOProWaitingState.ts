@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { PlayerAdmission, YGOProDeckBuilder } from "../RoomStatePorts";
 import { EventEmitter } from "stream";
 
@@ -331,8 +332,12 @@ export class YGOProWaitingState extends YGOProRoomState {
 	): Promise<void> {
 		player.logger.info(`handleUpdateDeck: ${message.data.toString("hex")}`);
 
-		const updateDeckMessage = new YGOProCtosUpdateDeck().fromPayload(message.data);
-		if (player.isSpectator) {
+		const updateDeckMessage = decodeClientPacket(
+			new YGOProCtosUpdateDeck(),
+			message.data,
+			player.logger,
+		);
+		if (!updateDeckMessage || player.isSpectator) {
 			return;
 		}
 

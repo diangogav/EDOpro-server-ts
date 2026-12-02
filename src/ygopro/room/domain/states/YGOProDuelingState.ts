@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { RoomFinalizer } from "../RoomStatePorts";
 import { EventEmitter } from "events";
 
@@ -345,7 +346,14 @@ export class YGOProDuelingState extends YGOProRoomState {
 			return;
 		}
 
-		const updateDeckMessage = new YGOProCtosUpdateDeck().fromPayload(message.data);
+		const updateDeckMessage = decodeClientPacket(
+			new YGOProCtosUpdateDeck(),
+			message.data,
+			player.logger,
+		);
+		if (!updateDeckMessage) {
+			return;
+		}
 
 		if (!player.deck.isSideDeckValid(updateDeckMessage.deck.main, updateDeckMessage.deck.side)) {
 			const status = (player.position << 4) | 0x0a;

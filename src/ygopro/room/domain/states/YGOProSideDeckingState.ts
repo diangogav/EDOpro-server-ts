@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { MatchAbandonment, YGOProDeckBuilder } from "../RoomStatePorts";
 import { EventEmitter } from "stream";
 
@@ -304,7 +305,14 @@ export class YGOProSideDeckingState extends YGOProRoomState {
 			return;
 		}
 
-		const updateDeckMessage = new YGOProCtosUpdateDeck().fromPayload(message.data);
+		const updateDeckMessage = decodeClientPacket(
+			new YGOProCtosUpdateDeck(),
+			message.data,
+			player.logger,
+		);
+		if (!updateDeckMessage) {
+			return;
+		}
 		if (!player.deck.isSideDeckValid(updateDeckMessage.deck.main, updateDeckMessage.deck.side)) {
 			player.sendMessageToClient(room.messageSender.errorMessage(ErrorMessageType.SIDEERROR, 0));
 			return;

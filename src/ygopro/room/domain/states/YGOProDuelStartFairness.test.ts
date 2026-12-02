@@ -92,8 +92,8 @@ describe("YGOProChoosingOrderState turn choice", () => {
 		expect(room.dueling).not.toHaveBeenCalled();
 	});
 
-	it("treats a turn choice outside first and second as going second", () => {
-		const { emitter, room, winner } = setup();
+	it("ignores a turn choice outside first and second, so the chooser can send it again", () => {
+		const { emitter, room, winner, first } = setup();
 
 		emitter.emit(
 			Commands.TURN_CHOICE as unknown as string,
@@ -102,7 +102,11 @@ describe("YGOProChoosingOrderState turn choice", () => {
 			winner,
 		);
 
-		expect(room.setPositionSwapped).toHaveBeenCalledWith(true);
+		expect(room.setPositionSwapped).not.toHaveBeenCalled();
+		expect(room.dueling).not.toHaveBeenCalled();
+
+		emitter.emit(Commands.TURN_CHOICE as unknown as string, message(first), room, winner);
+
 		expect(room.dueling).toHaveBeenCalled();
 	});
 

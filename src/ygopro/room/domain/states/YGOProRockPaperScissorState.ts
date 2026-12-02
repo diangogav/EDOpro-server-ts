@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { MatchAbandonment } from "../RoomStatePorts";
 import EventEmitter from "events";
 
@@ -172,14 +173,6 @@ export class YGOProRockPaperScissorState extends YGOProRoomState {
 		room.sendDeckCountMessage(spectator);
 	}
 
-	private decodeHand(payload: Buffer): YGOProCtosHandResult | null {
-		try {
-			return new YGOProCtosHandResult().fromPayload(payload);
-		} catch {
-			return null;
-		}
-	}
-
 	private handleRPSChoice(message: ClientMessage, room: YGOProRoom, player: YGOProClient): void {
 		player.logger.info(`handleRPSChoice: ${message.raw.toString("hex")}`);
 
@@ -187,11 +180,14 @@ export class YGOProRockPaperScissorState extends YGOProRoomState {
 			return;
 		}
 
+		const data = decodeClientPacket(new YGOProCtosHandResult(), message.data, player.logger);
+		if (!data) {
+			return;
+		}
+
 		// An out-of-range hand would make getRPSWinner fall through to team 0.
-		// The decoder rejects a value outside the enum, so both paths end here.
-		const data = this.decodeHand(message.data);
-		if (!data || data.res < HandResult.ROCK || data.res > HandResult.PAPER) {
-			player.logger.warn(`handleRPSChoice: ignoring invalid hand ${message.data.toString("hex")}`);
+		if (data.res < HandResult.ROCK || data.res > HandResult.PAPER) {
+			player.logger.warn(`handleRPSChoice: ignoring invalid hand ${data.res}`);
 			return;
 		}
 
