@@ -75,6 +75,14 @@ export class YGOProChoosingOrderState extends YGOProRoomState {
 		player.clearReconnecting();
 	}
 
+	private choseToGoFirst(payload: Buffer): boolean {
+		try {
+			return new YGOProCtosTpResult().fromPayload(payload).res === TurnPlayerResult.FIRST;
+		} catch {
+			return false;
+		}
+	}
+
 	private handleTurnChoice(message: ClientMessage, room: YGOProRoom, player: YGOProClient): void {
 		player.logger.info("handleTurnChoice");
 
@@ -88,10 +96,11 @@ export class YGOProChoosingOrderState extends YGOProRoomState {
 			return;
 		}
 
-		const data = new YGOProCtosTpResult().fromPayload(message.data);
-		const turn = data.res;
+		// Any value other than FIRST means going second, including one the
+		// decoder rejects for being outside the enum.
+		const goesFirst = this.choseToGoFirst(message.data);
 
-		room.setPositionSwapped((turn === TurnPlayerResult.FIRST) !== (player.team === 0));
+		room.setPositionSwapped(goesFirst !== (player.team === 0));
 		room.dueling();
 	}
 
