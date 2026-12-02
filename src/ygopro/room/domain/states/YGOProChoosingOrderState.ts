@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { MatchAbandonment } from "../RoomStatePorts";
 import EventEmitter from "events";
 
@@ -88,7 +89,10 @@ export class YGOProChoosingOrderState extends YGOProRoomState {
 			return;
 		}
 
-		const data = new YGOProCtosTpResult().fromPayload(message.data);
+		const data = decodeClientPacket(new YGOProCtosTpResult(), message.data, player.logger);
+		if (!data) {
+			return;
+		}
 		const turn = data.res;
 
 		room.setPositionSwapped((turn === TurnPlayerResult.FIRST) !== (player.team === 0));

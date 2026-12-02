@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { MatchAbandonment } from "../RoomStatePorts";
 import EventEmitter from "events";
 
@@ -179,7 +180,10 @@ export class YGOProRockPaperScissorState extends YGOProRoomState {
 			return;
 		}
 
-		const data = new YGOProCtosHandResult().fromPayload(message.data);
+		const data = decodeClientPacket(new YGOProCtosHandResult(), message.data, player.logger);
+		if (!data) {
+			return;
+		}
 
 		// An out-of-range hand would make getRPSWinner fall through to team 0.
 		if (data.res < HandResult.ROCK || data.res > HandResult.PAPER) {

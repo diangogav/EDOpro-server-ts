@@ -1,3 +1,4 @@
+import { decodeClientPacket } from "@ygopro/messages/decodeClientPacket";
 import { EventEmitter } from "stream";
 
 import { Commands } from "@shared/messages/Commands";
@@ -84,7 +85,10 @@ export class YGOProJoinHandler implements JoinMessageHandler {
 		}
 
 		const playerInfoMessage = new PlayerInfoMessage(message.previousMessage, message.data.length);
-		const joinMessage = new YGOProCtosJoinGame().fromPayload(message.data);
+		const joinMessage = decodeClientPacket(new YGOProCtosJoinGame(), message.data, this.logger);
+		if (!joinMessage) {
+			return;
+		}
 
 		// NOTE: password is the single segment after the first "#", matching
 		// YGOProRoom.create's own parsing (`command.split("#")` there too — same

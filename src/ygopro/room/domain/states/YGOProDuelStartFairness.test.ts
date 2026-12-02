@@ -58,9 +58,7 @@ describe("YGOProRockPaperScissorState hand validation", () => {
 		const team1 = player(1, 1);
 		const room = roomWith([team0, team1]);
 
-		const invalid = Buffer.from(
-			new YGOProCtosHandResult().fromPartial({ res: 5 as HandResult }).toPayload(),
-		);
+		const invalid = Buffer.from([5]);
 		const paper = Buffer.from(
 			new YGOProCtosHandResult().fromPartial({ res: HandResult.PAPER }).toPayload(),
 		);
@@ -92,6 +90,24 @@ describe("YGOProChoosingOrderState turn choice", () => {
 		emitter.emit(Commands.TURN_CHOICE as unknown as string, message(first), room, loser);
 
 		expect(room.dueling).not.toHaveBeenCalled();
+	});
+
+	it("ignores a turn choice outside first and second, so the chooser can send it again", () => {
+		const { emitter, room, winner, first } = setup();
+
+		emitter.emit(
+			Commands.TURN_CHOICE as unknown as string,
+			message(Buffer.from([7])),
+			room,
+			winner,
+		);
+
+		expect(room.setPositionSwapped).not.toHaveBeenCalled();
+		expect(room.dueling).not.toHaveBeenCalled();
+
+		emitter.emit(Commands.TURN_CHOICE as unknown as string, message(first), room, winner);
+
+		expect(room.dueling).toHaveBeenCalled();
 	});
 
 	it("starts the duel with the chooser's decision, matched by seat", () => {
