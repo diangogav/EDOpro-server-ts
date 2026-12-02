@@ -364,11 +364,9 @@ export class YGOProRoom extends YgoRoom {
 		return this._players.length;
 	}
 
+	/** Every duelist seat is taken: two in single and match, four in tag. */
 	get isPlayersFull(): boolean {
-		return (
-			(this._hostInfo.mode === GameMode.SINGLE || this._hostInfo.mode === GameMode.MATCH) &&
-			this.playersCount === 2
-		);
+		return this.playersCount === this.team0 + this.team1;
 	}
 
 	/**
