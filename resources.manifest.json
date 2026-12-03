@@ -156,9 +156,10 @@
 			"file": "ocgcore-worker"
 		},
 		{
+			"comment": "Master Duel lflist from evolution-assets, regenerated daily from masterduelmeta.com",
 			"target": "ygopro/formats/md/lflist.conf",
-			"from": "evolution-lflists",
-			"file": "MD.2025.03.lflist.conf"
+			"from": "evolution-assets",
+			"file": "lflist/md.lflist.conf"
 		},
 		{
 			"target": "ygopro/formats/world/lflist.conf",
