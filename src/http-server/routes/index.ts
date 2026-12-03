@@ -13,6 +13,7 @@ import RoomList from "../../edopro/room/infrastructure/RoomList";
 import YGOProRoomList from "../../ygopro/room/infrastructure/YGOProRoomList";
 import { ActiveDuelController } from "../controllers/ActiveDuelController";
 import { CancelMatchmakingController } from "../controllers/CancelMatchmakingController";
+import { ClientDiagnosticsController } from "../controllers/ClientDiagnosticsController";
 import { EnqueueMatchmakingController } from "../controllers/EnqueueMatchmakingController";
 import { MatchmakingDepthController } from "../controllers/MatchmakingDepthController";
 import { MatchmakingStatusController } from "../controllers/MatchmakingStatusController";
@@ -29,6 +30,7 @@ import { ServerMessagesController } from "../controllers/ServerMessagesControlle
 import { AuthAdminMiddleware } from "../middlewares/AuthAdminMiddleware";
 import {
 	ActiveDuelRateLimitMiddleware,
+	ClientDiagnosticsRateLimitMiddleware,
 	EnqueueRateLimitMiddleware,
 	QueueDepthRateLimitMiddleware,
 	RateLimitMiddleware,
@@ -67,6 +69,10 @@ export function loadRoutes(app: Express, logger: Logger, tickets: TicketReposito
 			(userId) =>
 				findSeatOfUser([...YGOProRoomList.getRooms(), ...RoomList.getRooms()], userId) !== null,
 		).run(req, res),
+	);
+
+	app.post("/api/client-diagnostics", ClientDiagnosticsRateLimitMiddleware, (req, res) =>
+		new ClientDiagnosticsController(logger).run(req, res),
 	);
 
 	app.get("/api/matchmaking/depth", QueueDepthRateLimitMiddleware, (req, res) =>
