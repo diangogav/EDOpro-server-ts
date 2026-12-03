@@ -15,7 +15,14 @@ const text = (max: number) => z.string().transform((value) => value.slice(0, max
  * bounded log line.
  */
 export const ClientFunnelStepSchema = z.object({
-	step: z.enum(["first_visit", "signed_up", "deck_saved", "duel_attempt", "duel_started", "duel_finished"]),
+	step: z.enum([
+		"first_visit",
+		"signed_up",
+		"deck_saved",
+		"duel_attempt",
+		"duel_started",
+		"duel_finished",
+	]),
 	/** A random id the browser keeps, so the steps of one visitor can be joined. */
 	visitorId: text(MAX_ID),
 	/** The account, when the player is signed in. */
