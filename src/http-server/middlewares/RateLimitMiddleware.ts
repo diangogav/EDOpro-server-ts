@@ -14,6 +14,8 @@ const ENQUEUE_MAX_REQUESTS = 20;
 // traffic from eating the status-poll budget of a player behind the same IP.
 const QUEUE_DEPTH_MAX_REQUESTS = 30;
 const CLIENT_DIAGNOSTICS_MAX_REQUESTS = 10;
+// A browser sends each funnel step once; the cap covers players behind one NAT IP.
+const CLIENT_FUNNEL_MAX_REQUESTS = 30;
 
 export { isRateLimited };
 export type { RateLimitStore };
@@ -91,6 +93,12 @@ export const QueueDepthRateLimitMiddleware = createRateLimitMiddleware(
 export const ClientDiagnosticsRateLimitMiddleware = createRateLimitMiddleware(
 	"client-diagnostics",
 	CLIENT_DIAGNOSTICS_MAX_REQUESTS,
+);
+
+/** Dedicated bucket for POST /api/client-funnel, a few steps per new player. */
+export const ClientFunnelRateLimitMiddleware = createRateLimitMiddleware(
+	"client-funnel",
+	CLIENT_FUNNEL_MAX_REQUESTS,
 );
 
 /** Dedicated bucket for POST /api/me/active-duel, asked once when the client opens. */
