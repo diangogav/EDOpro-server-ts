@@ -10,12 +10,12 @@ const text = (max: number) => z.string().transform((value) => value.slice(0, max
 
 /**
  * The first steps of a new player in the client, each sent once per browser:
- * opening the app, creating an account, saving a deck, trying a duel and
- * finishing one. Every field is cut to a fixed size, so one step stays one
+ * opening the app, creating an account, saving a deck, entering a room or the
+ * queue, starting a duel and finishing one. Every field is cut to a fixed size, so one step stays one
  * bounded log line.
  */
 export const ClientFunnelStepSchema = z.object({
-	step: z.enum(["first_visit", "signed_up", "deck_saved", "duel_attempt", "duel_finished"]),
+	step: z.enum(["first_visit", "signed_up", "deck_saved", "duel_attempt", "duel_started", "duel_finished"]),
 	/** A random id the browser keeps, so the steps of one visitor can be joined. */
 	visitorId: text(MAX_ID),
 	/** The account, when the player is signed in. */
