@@ -4,12 +4,13 @@ name: 'PR Title'
 # release-please builds the changelog from those commits, so every PR title
 # must follow Conventional Commits.
 #
-# pull_request_target runs in the base repository context, so the check also
-# runs on fork PRs without waiting for workflow approval. It is safe here
-# because the job only reads the PR title through the API and never checks
-# out or executes code from the PR.
+# pull_request is enough: the job only reads the PR title through the API and
+# never checks out code, so the read-only token of a fork PR suffices. GitHub
+# restricts pull_request_target on public repositories by default, and runs
+# under it end in startup_failure. A first-time contributor's fork PR waits for
+# workflow approval before the check runs.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
