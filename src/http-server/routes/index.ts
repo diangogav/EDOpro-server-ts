@@ -14,6 +14,7 @@ import YGOProRoomList from "../../ygopro/room/infrastructure/YGOProRoomList";
 import { ActiveDuelController } from "../controllers/ActiveDuelController";
 import { CancelMatchmakingController } from "../controllers/CancelMatchmakingController";
 import { ClientDiagnosticsController } from "../controllers/ClientDiagnosticsController";
+import { ClientFunnelController } from "../controllers/ClientFunnelController";
 import { EnqueueMatchmakingController } from "../controllers/EnqueueMatchmakingController";
 import { MatchmakingDepthController } from "../controllers/MatchmakingDepthController";
 import { MatchmakingStatusController } from "../controllers/MatchmakingStatusController";
@@ -31,6 +32,7 @@ import { AuthAdminMiddleware } from "../middlewares/AuthAdminMiddleware";
 import {
 	ActiveDuelRateLimitMiddleware,
 	ClientDiagnosticsRateLimitMiddleware,
+	ClientFunnelRateLimitMiddleware,
 	EnqueueRateLimitMiddleware,
 	QueueDepthRateLimitMiddleware,
 	RateLimitMiddleware,
@@ -73,6 +75,10 @@ export function loadRoutes(app: Express, logger: Logger, tickets: TicketReposito
 
 	app.post("/api/client-diagnostics", ClientDiagnosticsRateLimitMiddleware, (req, res) =>
 		new ClientDiagnosticsController(logger).run(req, res),
+	);
+
+	app.post("/api/client-funnel", ClientFunnelRateLimitMiddleware, (req, res) =>
+		new ClientFunnelController(logger).run(req, res),
 	);
 
 	app.get("/api/matchmaking/depth", QueueDepthRateLimitMiddleware, (req, res) =>
