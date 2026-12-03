@@ -13,6 +13,7 @@ const ENQUEUE_MAX_REQUESTS = 20;
 // Lobby screens poll the public queue counts; a dedicated bucket keeps that
 // traffic from eating the status-poll budget of a player behind the same IP.
 const QUEUE_DEPTH_MAX_REQUESTS = 30;
+const CLIENT_DIAGNOSTICS_MAX_REQUESTS = 10;
 
 export { isRateLimited };
 export type { RateLimitStore };
@@ -81,6 +82,15 @@ export const EnqueueRateLimitMiddleware = createRateLimitMiddleware(
 export const QueueDepthRateLimitMiddleware = createRateLimitMiddleware(
 	"queue-depth",
 	QUEUE_DEPTH_MAX_REQUESTS,
+);
+
+/**
+ * Dedicated bucket for POST /api/client-diagnostics. A healthy client sends
+ * nothing; the cap keeps a broken or hostile one from flooding the log.
+ */
+export const ClientDiagnosticsRateLimitMiddleware = createRateLimitMiddleware(
+	"client-diagnostics",
+	CLIENT_DIAGNOSTICS_MAX_REQUESTS,
 );
 
 /** Dedicated bucket for POST /api/me/active-duel, asked once when the client opens. */
