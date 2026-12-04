@@ -88,7 +88,11 @@ describe("ygoproReconnectRoute", () => {
 
 	it("hands an EDOPro room a socket that translates its wire, marked as bridged", () => {
 		const reopened: ISocket = new SocketMock();
-		const room = RoomMother.create({ team0: 1, team1: 1, duelFlagsLow: MASTER_RULE_1 });
+		const room = RoomMother.create({
+			team0: 1,
+			team1: 1,
+			duelFlagsLow: MASTER_RULE_1,
+		});
 
 		const handed = ygoproReconnectRoute.socketFor(room, reopened);
 
@@ -100,7 +104,10 @@ describe("ygoproReconnectRoute", () => {
 		it("gives the score from the resuming player's side, the room's ban list, and a YGOPro room", () => {
 			const room = YGOProRoomMother.create();
 			jest.spyOn(room, "matchScore").mockReturnValue({ team0: 2, team1: 1 });
-			const client = { team: 1 } as unknown as YgoClient;
+			const client = {
+				team: 1,
+				deck: { main: [], extra: [], side: [] },
+			} as unknown as YgoClient;
 
 			const info = ygoproReconnectRoute.resumeInfoOf({ client, room });
 
@@ -108,11 +115,11 @@ describe("ygoproReconnectRoute", () => {
 				banListName: room.banListName,
 				score: { own: 1, opponent: 2 },
 				edoproRoom: false,
-				deck: null,
+				deck: { main: [], extra: [], side: [] },
 			});
 		});
 
-		it("gives the seat's deck while the room is side decking, and none during a duel", () => {
+		it("gives the seat's deck in every phase of a started match", () => {
 			const room = YGOProRoomMother.create();
 			const card = (code: number) => ({ code: String(code) });
 			const client = {
@@ -121,20 +128,27 @@ describe("ygoproReconnectRoute", () => {
 			} as unknown as YgoClient;
 			const state = jest.spyOn(room, "duelState", "get");
 
-			state.mockReturnValue(DuelState.SIDE_DECKING);
-			expect(ygoproReconnectRoute.resumeInfoOf({ client, room }).deck).toEqual({
-				main: [1, 2],
-				extra: [3],
-				side: [4],
-			});
-
-			state.mockReturnValue(DuelState.DUELING);
-			expect(ygoproReconnectRoute.resumeInfoOf({ client, room }).deck).toBeNull();
+			for (const phase of [
+				DuelState.RPS,
+				DuelState.CHOOSING_ORDER,
+				DuelState.DUELING,
+				DuelState.SIDE_DECKING,
+			]) {
+				state.mockReturnValue(phase);
+				expect(ygoproReconnectRoute.resumeInfoOf({ client, room }).deck).toEqual({
+					main: [1, 2],
+					extra: [3],
+					side: [4],
+				});
+			}
 		});
 
 		it("marks an EDOPro room and gives its ban list", () => {
 			const room = RoomMother.create();
-			const client = { team: 0 } as unknown as YgoClient;
+			const client = {
+				team: 0,
+				deck: { main: [], extra: [], side: [] },
+			} as unknown as YgoClient;
 
 			const info = ygoproReconnectRoute.resumeInfoOf({ client, room });
 
