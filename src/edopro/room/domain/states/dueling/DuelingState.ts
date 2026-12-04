@@ -34,6 +34,7 @@ import { DuelFinishReason } from "../../DuelFinishReason";
 import { Room } from "../../Room";
 import { EdoproRoomState } from "../../EdoproRoomState";
 import { SkillHintMemory } from "../../SkillHintMemory";
+import { ConfirmedCardsMemory } from "../../ConfirmedCardsMemory";
 import { DuelTurnClientMessage } from "../../../../../shared/messages/server-to-client/DuelTurnClientMessage";
 import { JoinGameClientMessage } from "../../../../messages/server-to-client/JoinGameClientMessage";
 import { PlayerEnterClientMessage } from "../../../../../shared/messages/server-to-client/PlayerEnterClientMessage";
@@ -147,6 +148,8 @@ export class DuelingState extends EdoproRoomState {
 	private lastTurnMessage: Buffer | null = null;
 
 	private readonly skillHints = new SkillHintMemory<Client>();
+
+	private readonly confirmedCards = new ConfirmedCardsMemory<Client>();
 
 	/** Players back by token whom the core has not resynced yet: they are owed the turn number. */
 	private readonly awaitingTurnNumber = new Set<Client>();
@@ -482,6 +485,10 @@ export class DuelingState extends EdoproRoomState {
 		player.sendMessage(ReconnectionTokenIssuer.resend(player, this.room.id));
 
 		if (player.cache) {
+			// The pending prompt hides the rival's cards; the confirmation before it showed them.
+			this.confirmedCards.framesFor(player).forEach((frame) => {
+				player.sendMessage(frame);
+			});
 			this.logger.info(`Sending last cached message to ${player.name} after reconnection`);
 			player.sendMessage(player.cache);
 		}
@@ -563,6 +570,7 @@ export class DuelingState extends EdoproRoomState {
 		}
 		client.sendMessage(payload);
 		this.skillHints.note(client, payload);
+		this.confirmedCards.note(client, payload);
 	}
 
 	private handleCoreMessageAllExcept(message: CoreMessage) {
@@ -901,6 +909,7 @@ export class DuelingState extends EdoproRoomState {
 			return;
 		}
 
+		this.confirmedCards.answered(player);
 		this.room.replay.addResponse(data);
 		this.room.stopTimer(player.team);
 
