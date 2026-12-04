@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.20.0](https://github.com/diangogav/EDOpro-server-ts/compare/v2.19.0...v2.20.0) (2026-12-04)
+
+
+### ✨ Features
+
+* **http:** log diagnostics reported by the player client ([#526](https://github.com/diangogav/EDOpro-server-ts/issues/526)) ([065c05a](https://github.com/diangogav/EDOpro-server-ts/commit/065c05a7984fb531042dae06b7b5f68198f714be))
+* **http:** log the first-duel funnel steps reported by the player client ([#527](https://github.com/diangogav/EDOpro-server-ts/issues/527)) ([e6655f0](https://github.com/diangogav/EDOpro-server-ts/commit/e6655f061554b6a09fb39c4731db8ae124238a06))
+* **rating:** keep Elo continuous across seasons ([#521](https://github.com/diangogav/EDOpro-server-ts/issues/521)) ([4a57acb](https://github.com/diangogav/EDOpro-server-ts/commit/4a57acbfd77fa06f867df2cc698fd1f19cd43bfb))
+
+
+### 🐛 Bug Fixes
+
+* **reconnect:** resend card confirmations before the pending prompt ([#531](https://github.com/diangogav/EDOpro-server-ts/issues/531)) ([502b1d8](https://github.com/diangogav/EDOpro-server-ts/commit/502b1d8097aed7222a612e9bc901d6c0b33f898b))
+* **reconnect:** send the seat's deck on account resume in every phase ([#530](https://github.com/diangogav/EDOpro-server-ts/issues/530)) ([e3a7ad6](https://github.com/diangogav/EDOpro-server-ts/commit/e3a7ad6038cb482d8652a111b1df804f39f120f5))
+* **resources:** take the Master Duel ban list from evolution-assets ([#528](https://github.com/diangogav/EDOpro-server-ts/issues/528)) ([40bde80](https://github.com/diangogav/EDOpro-server-ts/commit/40bde80a5ef7ac271eec6b7b58216e320ed7ad33))
+* **room:** close the duel start gaps a modified client could use ([#519](https://github.com/diangogav/EDOpro-server-ts/issues/519)) ([b95a5ce](https://github.com/diangogav/EDOpro-server-ts/commit/b95a5ced4ccd987c283887533bdce563992a3628))
+* **room:** let the host start a full tag room ([#524](https://github.com/diangogav/EDOpro-server-ts/issues/524)) ([1667f6d](https://github.com/diangogav/EDOpro-server-ts/commit/1667f6d66a0bb30b801061c0832f3ea3f1f66f28))
+
 ## [2.19.0](https://github.com/diangogav/EDOpro-server-ts/compare/v2.18.0...v2.19.0) (2026-11-30)
 
 
