@@ -169,5 +169,40 @@
 		"name": "AdvJengibre",
 		"deck": "AdvJengibre",
 		"hidden": true
+	},
+	{
+		"name": "AdvGemelas",
+		"deck": "AdvGemelas",
+		"hidden": true
+	},
+	{
+		"name": "AdvCarbon",
+		"deck": "AdvCarbon",
+		"hidden": true
+	},
+	{
+		"name": "AdvVentisca",
+		"deck": "AdvVentisca",
+		"hidden": true
+	},
+	{
+		"name": "AdvOropel",
+		"deck": "AdvOropel",
+		"hidden": true
+	},
+	{
+		"name": "AdvVillancico",
+		"deck": "AdvVillancico",
+		"hidden": true
+	},
+	{
+		"name": "AdvAurora",
+		"deck": "AdvAurora",
+		"hidden": true
+	},
+	{
+		"name": "AdvNox",
+		"deck": "AdvNox",
+		"hidden": true
 	}
 ]
