@@ -11,11 +11,13 @@ jest.mock("yuzuthread", () => {
 	return {
 		...actual,
 		// Worker threads are unavailable under Jest: run the same loader in-process.
-		runInWorker: async (
-			WorkerClass: new (...args: unknown[]) => { load(): Promise<unknown> },
-			_run: unknown,
-			...args: unknown[]
-		) => new WorkerClass(...args).load(),
+		runInWorker: jest.fn(
+			async (
+				WorkerClass: new (...args: unknown[]) => { load(): Promise<unknown> },
+				_run: unknown,
+				...args: unknown[]
+			) => new WorkerClass(...args).load(),
+		),
 	};
 });
 jest.mock("./ResourcePoolResolver", () => ({
@@ -34,7 +36,10 @@ jest.mock("./ResourcePoolResolver", () => ({
 }));
 jest.mock("./ocgcoreFork", () => ({ resolveForkCorePath: () => undefined }));
 
+import { runInWorker } from "yuzuthread";
 import { YGOProResourceLoader } from "./YGOProResourceLoader";
+
+const workerRuns = runInWorker as unknown as jest.Mock;
 
 type Reloadable = { reloadIfChanged(): Promise<void> };
 
@@ -97,6 +102,29 @@ describe("YGOProResourceLoader periodic reload of named pools", () => {
 		await (loader as unknown as Reloadable).reloadIfChanged();
 
 		expect(await loader.getPoolCardStorage("rush")).toBe(before);
+	});
+
+	it("starts no card-load worker when no cdb changed", async () => {
+		writeCdb(1001);
+		const loader = new YGOProResourceLoader();
+		await loader.getPoolCardStorage("rush");
+		workerRuns.mockClear();
+
+		await (loader as unknown as Reloadable).reloadIfChanged();
+
+		expect(workerRuns).not.toHaveBeenCalled();
+	});
+
+	it("starts a card-load worker once a cdb changed", async () => {
+		writeCdb(1001);
+		const loader = new YGOProResourceLoader();
+		await loader.getPoolCardStorage("rush");
+		workerRuns.mockClear();
+
+		writeCdb(1001, 1002);
+		await (loader as unknown as Reloadable).reloadIfChanged();
+
+		expect(workerRuns).toHaveBeenCalledTimes(1);
 	});
 
 	it("does not load a named pool nobody requested", async () => {
