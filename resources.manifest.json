@@ -144,12 +144,6 @@
 			"file": "lflist/edison.lflist.conf"
 		},
 		{
-			"comment": "TCG bridge lflist from evolution-assets: the current TCG list until the YGOPro database (base) ships it. Remove this entry and formats/tcg from runtime.ygopro.standard once evolution-assets' check-tcg-bridge workflow reports it shipped.",
-			"target": "ygopro/formats/tcg/lflist.conf",
-			"from": "evolution-assets",
-			"file": "lflist/tcg.lflist.conf"
-		},
-		{
 			"comment": "ocgcore fork WASM — placed at ygopro/core/ocgcore-worker; read by the card-load worker when (re)building card storage",
 			"target": "ygopro/core/ocgcore-worker",
 			"from": "edison-core",
@@ -254,8 +248,7 @@
 				"formats/edison",
 				"formats/goat",
 				"formats/hat",
-				"formats/ocg",
-				"formats/tcg"
+				"formats/ocg"
 			],
 			"extended": ["extensions/prereleases", "extensions/custom-cards"],
 			"pools": {
