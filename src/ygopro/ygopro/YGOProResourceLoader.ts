@@ -6,6 +6,7 @@ import { runInWorker } from "yuzuthread";
 import BetterLock from "better-lock";
 import { CardStorage } from "./card-storage";
 import { CardLoadWorker } from "./card-load-worker";
+import { cardSourceFingerprint } from "./cardSourceFingerprint";
 import { Logger } from "src/shared/logger/domain/Logger";
 import LoggerFactory from "src/shared/logger/infrastructure/LoggerFactory";
 import { config } from "src/config";
@@ -81,6 +82,9 @@ export class YGOProResourceLoader {
 	// Kept beside the storages so the periodic refresh can tell whether a named
 	// pool's databases changed on disk.
 	private readonly namedPoolSha512 = new Map<string, Buffer>();
+	// What each storage was built from, by label, so a reload can skip the
+	// card-load worker when nothing it reads has changed.
+	private readonly sourceFingerprints = new Map<string, Buffer>();
 	private readonly namedPoolLoading = new Map<string, Promise<CardStorage>>();
 
 	private standardLoadingPromise?: Promise<CardStorage>;
@@ -315,7 +319,18 @@ export class YGOProResourceLoader {
 			return;
 		}
 		await this.loadingLock.acquire(async () => {
-			const { cardStorage, sha512 } = await this.loadCardStorageFromPaths(paths, label);
+			// Every worker run compiles WebAssembly and V8 has aborted the whole
+			// process doing that; most reloads find nothing new, so check first.
+			const fingerprint = await cardSourceFingerprint(paths, this.resolvedForkCorePath());
+			if (this.sourceFingerprints.get(label)?.equals(fingerprint)) {
+				this.logger.debug(`Card sources (${label}) unchanged, skipping reload`);
+				return;
+			}
+			const { cardStorage, sha512 } = await this.loadCardStorageFromPaths(
+				paths,
+				label,
+				fingerprint,
+			);
 			if (currentSha512?.equals(sha512)) {
 				this.logger.debug(`Card storage (${label}) hash unchanged, keeping current data`);
 				return;
@@ -335,8 +350,13 @@ export class YGOProResourceLoader {
 		return this.forkCorePath;
 	}
 
-	private async loadCardStorageFromPaths(paths: string[], label: string) {
+	private async loadCardStorageFromPaths(
+		paths: string[],
+		label: string,
+		knownFingerprint?: Buffer,
+	) {
 		const ocgcoreWasmPath = this.resolvedForkCorePath();
+		const fingerprint = knownFingerprint ?? (await cardSourceFingerprint(paths, ocgcoreWasmPath));
 		const { cardStorage, dbCount, failedFiles, sha512 } = await runInWorker(
 			CardLoadWorker,
 			(worker) => worker.load(),
@@ -344,6 +364,7 @@ export class YGOProResourceLoader {
 			ocgcoreWasmPath,
 		);
 
+		this.sourceFingerprints.set(label, fingerprint);
 		for (const failedFile of failedFiles) {
 			this.logger.error(`Failed to read ${failedFile}`);
 		}
