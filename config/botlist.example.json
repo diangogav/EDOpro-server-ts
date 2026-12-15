@@ -204,5 +204,40 @@
 		"name": "AdvNox",
 		"deck": "AdvNox",
 		"hidden": true
+	},
+	{
+		"name": "AdvSabueso",
+		"deck": "AdvSabueso",
+		"hidden": true
+	},
+	{
+		"name": "AdvBardo",
+		"deck": "AdvBardo",
+		"hidden": true
+	},
+	{
+		"name": "AdvVelera",
+		"deck": "AdvVelera",
+		"hidden": true
+	},
+	{
+		"name": "AdvReno",
+		"deck": "AdvReno",
+		"hidden": true
+	},
+	{
+		"name": "AdvRelojeria",
+		"deck": "AdvRelojeria",
+		"hidden": true
+	},
+	{
+		"name": "AdvSierpe",
+		"deck": "AdvSierpe",
+		"hidden": true
+	},
+	{
+		"name": "AdvSolsticio",
+		"deck": "AdvSolsticio",
+		"hidden": true
 	}
 ]
