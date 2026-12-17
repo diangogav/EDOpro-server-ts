@@ -284,6 +284,27 @@ describe("ed mapping (edison short alias, used by AI duel join commands)", () =>
 	});
 });
 
+describe("chronicles mapping", () => {
+	it("plays by the goat rules with its own ban list", () => {
+		const findIndex = jest
+			.spyOn(MercuryBanListMemoryRepository, "findIndexByAlias")
+			.mockImplementation((alias) => (alias === "chronicles" ? 9 : 7));
+
+		expect(formatRuleMappings.chronicles.get("chronicles")).toEqual({
+			...formatRuleMappings.goat.get("goat"),
+			lflist: 9,
+		});
+
+		findIndex.mockRestore();
+	});
+
+	it("validates only the exact token", () => {
+		expect(isRecognizedToken("chronicles")).toBe(true);
+		expect(formatRuleMappings.chronicles.validate("goat")).toBe(false);
+		expect(formatRuleMappings.chronicles.validate("chroniclesx")).toBe(false);
+	});
+});
+
 describe("edm mapping (edison best-of-3, used by matchmaking)", () => {
 	it("maps the edison rule set to a best-of-3 match", () => {
 		const findIndex = jest

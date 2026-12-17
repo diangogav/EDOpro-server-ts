@@ -183,6 +183,12 @@
 			"file": "lflist/goat.lflist.conf"
 		},
 		{
+			"comment": "Chronicles lflist from evolution-assets: the Goat whitelist with five forbidden cards at one copy",
+			"target": "ygopro/formats/chronicles/lflist.conf",
+			"from": "evolution-assets",
+			"file": "lflist/chronicles.lflist.conf"
+		},
+		{
 			"target": "ygopro/formats/ocg/lflist.conf",
 			"from": "edopro-lflists",
 			"file": "OCG.lflist.conf"
@@ -247,6 +253,7 @@
 				"formats/tengu",
 				"formats/edison",
 				"formats/goat",
+				"formats/chronicles",
 				"formats/hat",
 				"formats/ocg"
 			],
