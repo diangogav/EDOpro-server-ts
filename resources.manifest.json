@@ -183,7 +183,7 @@
 			"file": "lflist/goat.lflist.conf"
 		},
 		{
-			"comment": "Chronicles lflist from evolution-assets: the Goat whitelist with five forbidden cards at one copy",
+			"comment": "Chronicles lflist from evolution-assets: the Goat whitelist with nine of its forbidden cards at one copy",
 			"target": "ygopro/formats/chronicles/lflist.conf",
 			"from": "evolution-assets",
 			"file": "lflist/chronicles.lflist.conf"

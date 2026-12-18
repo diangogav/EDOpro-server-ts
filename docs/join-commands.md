@@ -101,7 +101,7 @@ Notes worth knowing:
   pre-errata overlay, and their card scripts are provided by the deployment's
   private manifest override under `formats/goat/script`.
 - **`chronicles`** (format tier) → the `goat` preset with `lflist: alias("chronicles")`:
-  the Goat whitelist with five of its forbidden cards at one copy
+  the Goat whitelist with nine of its forbidden cards at one copy
   (`lflist/chronicles.lflist.conf` in evolution-assets).
 - **`goat2005`** (priority tier) → `{ goat_2005: 1 }`: the duel uses the Goat
   Format (TCG, 2005) rulings from goatformat.com/basics.html that the fork core
