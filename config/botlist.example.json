@@ -239,5 +239,65 @@
 		"name": "AdvSolsticio",
 		"deck": "AdvSolsticio",
 		"hidden": true
+	},
+	{
+		"name": "CrWarrior",
+		"deck": "CrWarrior",
+		"hidden": true
+	},
+	{
+		"name": "CrInsect",
+		"deck": "CrInsect",
+		"hidden": true
+	},
+	{
+		"name": "CrOcean",
+		"deck": "CrOcean",
+		"hidden": true
+	},
+	{
+		"name": "CrZombie",
+		"deck": "CrZombie",
+		"hidden": true
+	},
+	{
+		"name": "CrFlip",
+		"deck": "CrFlip",
+		"hidden": true
+	},
+	{
+		"name": "CrDragon",
+		"deck": "CrDragon",
+		"hidden": true
+	},
+	{
+		"name": "CrReptile",
+		"deck": "CrReptile",
+		"hidden": true
+	},
+	{
+		"name": "CrSpell",
+		"deck": "CrSpell",
+		"hidden": true
+	},
+	{
+		"name": "CrBurn",
+		"deck": "CrBurn",
+		"hidden": true
+	},
+	{
+		"name": "CrGrave",
+		"deck": "CrGrave",
+		"hidden": true
+	},
+	{
+		"name": "CrFiend",
+		"deck": "CrFiend",
+		"hidden": true
+	},
+	{
+		"name": "CrSerpent",
+		"deck": "CrSerpent",
+		"hidden": true
 	}
 ]

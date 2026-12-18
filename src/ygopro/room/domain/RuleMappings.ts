@@ -470,6 +470,12 @@ const goatRuleSet = () => ({
 	time_limit: 450,
 });
 
+// Chronicles plays by the Goat rules with its own list.
+const chroniclesRuleSet = () => ({
+	...goatRuleSet(),
+	lflist: resolveAliasIndex("chronicles"),
+});
+
 const GENESYS_DEFAULT_MAX_DECK_POINTS = 100;
 
 // Shared by "genesys"/"g" (optionally with a point cap) and "gm" so the single
@@ -502,6 +508,12 @@ export const formatRuleMappings: RuleMappings = {
 		get: goatRuleSet,
 		validate: (value) => {
 			return value === "gt";
+		},
+	},
+	chronicles: {
+		get: chroniclesRuleSet,
+		validate: (value) => {
+			return value === "chronicles";
 		},
 	},
 	edison: {

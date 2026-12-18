@@ -72,7 +72,7 @@ order and later tokens overwrite the same fields. A single token matching more
 than one mapping within that tier throws; multiple distinct tokens are allowed:
 
 1. **`ruleMappings`** (mode): `m`/`match`, `t`/`tag`.
-2. **`formatRuleMappings`** (format presets): `goat`/`gt`, `edison`/`ed`, `tengu`,
+2. **`formatRuleMappings`** (format presets): `goat`/`gt`, `chronicles`, `edison`/`ed`, `tengu`,
    `md`, `jtp`, `jtp-2007-03`, `jm` (the JTP family plays master rule 1),
    `genesys`/`g`/`g<N>`/`genesys<N>`, `rush`, `rushpre`, `world`,
    `pre`, `ocg`, `tcgpre`, `ocgpre`, `tcgart`, `ocgart`.
@@ -100,6 +100,9 @@ Notes worth knowing:
   (`lflist/goat.lflist.conf`); its pre-errata copies live in the shared
   pre-errata overlay, and their card scripts are provided by the deployment's
   private manifest override under `formats/goat/script`.
+- **`chronicles`** (format tier) → the `goat` preset with `lflist: alias("chronicles")`:
+  the Goat whitelist with nine of its forbidden cards at one copy
+  (`lflist/chronicles.lflist.conf` in evolution-assets).
 - **`goat2005`** (priority tier) → `{ goat_2005: 1 }`: the duel uses the Goat
   Format (TCG, 2005) rulings from goatformat.com/basics.html that the fork core
   gates behind `DUEL_GOAT_2005` (`0x400`): ATK/DEF modifiers activatable
