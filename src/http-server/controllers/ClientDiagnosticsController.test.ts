@@ -65,6 +65,54 @@ describe("ClientDiagnosticsController", () => {
 		expect(context.stack).toHaveLength(2000);
 	});
 
+	it("logs a duel performance summary as information, not as a warning", () => {
+		const logger = makeLogger();
+		const res = makeResponse();
+		const perf = {
+			durationS: 300,
+			measuredS: 40,
+			avgFps: 38,
+			frameP95Ms: 45,
+			longFrames: 120,
+			longTasks: 24,
+			longTaskMs: 6300,
+			longTaskMaxMs: 1200,
+			startBlockedMs: 4100,
+			profile: "balanced",
+			dpr: 2.63,
+			viewport: "800x360",
+			cores: 8,
+			memoryGb: null,
+		};
+
+		new ClientDiagnosticsController(logger).run(
+			request({ kind: "perf", message: "duel perf", player: "Chazz", perf }),
+			res,
+		);
+
+		expect(logger.info).toHaveBeenCalledWith("Client diagnostic: duel perf", {
+			kind: "perf",
+			player: "Chazz",
+			perf,
+			ip: "203.0.113.7",
+		});
+		expect(logger.warn).not.toHaveBeenCalled();
+		expect(res.status).toHaveBeenCalledWith(204);
+	});
+
+	it("rejects a performance summary with an impossible value", () => {
+		const logger = makeLogger();
+		const res = makeResponse();
+
+		new ClientDiagnosticsController(logger).run(
+			request({ kind: "perf", message: "duel perf", perf: { avgFps: -5 } }),
+			res,
+		);
+
+		expect(res.status).toHaveBeenCalledWith(400);
+		expect(logger.info).not.toHaveBeenCalled();
+	});
+
 	it("rejects a report of an unknown kind without logging it", () => {
 		const logger = makeLogger();
 		const res = makeResponse();
