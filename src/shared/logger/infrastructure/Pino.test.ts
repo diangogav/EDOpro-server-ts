@@ -28,6 +28,53 @@ describe("Pino", () => {
 			cpuSeconds: 1.5,
 		});
 	});
+
+	it("writes the message, stack and cause of an error passed in the context", async () => {
+		const stream = new PassThrough();
+		const lines = captureLines(stream);
+		const logger = Pino.create("json", stream);
+		const error = new Error("worker crashed", { cause: new Error("lua panic") });
+
+		logger.error("Error while advancing ocgcore", { error, isTimeout: false });
+		await new Promise((resolve) => setImmediate(resolve));
+
+		const line = JSON.parse(lines[0]);
+		expect(line).toMatchObject({
+			msg: "Error while advancing ocgcore",
+			isTimeout: false,
+			err: error.stack,
+			error: {
+				name: "Error",
+				message: "worker crashed",
+				stack: error.stack,
+				cause: { message: "lua panic" },
+			},
+		});
+	});
+
+	it("keeps a non-error value in the context and the logger stack in err", async () => {
+		const stream = new PassThrough();
+		const lines = captureLines(stream);
+		const logger = Pino.create("json", stream);
+
+		logger.error("Lookup failed", { error: "not found" });
+		await new Promise((resolve) => setImmediate(resolve));
+
+		const line = JSON.parse(lines[0]);
+		expect(line.error).toBe("not found");
+		expect(line.err).toContain("Error: Lookup failed");
+	});
+
+	it("serializes an error passed in a warn context", async () => {
+		const stream = new PassThrough();
+		const lines = captureLines(stream);
+		const logger = Pino.create("json", stream);
+
+		logger.warn("Retrying", { error: new Error("timeout") });
+		await new Promise((resolve) => setImmediate(resolve));
+
+		expect(JSON.parse(lines[0]).error).toMatchObject({ name: "Error", message: "timeout" });
+	});
 });
 
 describe("parseLogFormat", () => {
