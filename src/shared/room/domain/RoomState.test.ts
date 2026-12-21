@@ -106,6 +106,41 @@ describe("RoomState.notifyDuelStart() — MatchLifecycleHooks wiring", () => {
 	});
 });
 
+describe("RoomState.notifyDuelStart() — live room-list broadcasts", () => {
+	let runStarted: jest.Mock;
+	let broadcast: jest.Mock;
+
+	beforeEach(() => {
+		runStarted = jest.fn();
+		broadcast = jest.fn();
+		(container.get as jest.Mock).mockReturnValue({ runStarted } as unknown as MatchLifecycleHooks);
+		(WebSocketSingleton.getInstance as jest.Mock).mockReturnValue({ broadcast });
+	});
+
+	it.each([
+		["a listed room", true],
+		["an unlisted reserved room", false],
+	])("announces %s with ADD-ROOM on the first duel and runs the start hooks", (_label, isListed) => {
+		const state = new TestRoomState(new EventEmitter());
+
+		state.callNotifyDuelStart(makeRoom({ isListed }));
+
+		expect(broadcast).toHaveBeenCalledWith(expect.objectContaining({ action: "ADD-ROOM" }));
+		expect(runStarted).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		["a listed room", true],
+		["an unlisted reserved room", false],
+	])("sends UPDATE-ROOM for %s on a later game of the match", (_label, isListed) => {
+		const state = new TestRoomState(new EventEmitter());
+
+		state.callNotifyDuelStart(makeRoom({ isListed, isFirstDuel: () => false }));
+
+		expect(broadcast).toHaveBeenCalledWith(expect.objectContaining({ action: "UPDATE-ROOM" }));
+	});
+});
+
 describe("RoomState.notifyMatchStarting() — start hooks at STOC_DUEL_START", () => {
 	let runStarted: jest.Mock;
 

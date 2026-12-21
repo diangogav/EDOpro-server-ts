@@ -70,11 +70,10 @@ export class FinalizeYGOProRoom {
 
 		MercuryRoomList.deleteRoom(room);
 
-		if (room.isListed) {
-			WebSocketSingleton.getInstance().broadcast({
-				action: "REMOVE-ROOM",
-				data: room.toRealTimePresentation(),
-			});
-		}
+		// Unconditional: every duel start announces the room, listed or not.
+		WebSocketSingleton.getInstance().broadcast({
+			action: "REMOVE-ROOM",
+			data: room.toRealTimePresentation(),
+		});
 	}
 }

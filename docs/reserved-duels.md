@@ -39,7 +39,7 @@ A reserved duel is a room the server builds from a reservation written ahead of 
 | `options.deckLock` | `exact`: each section must hold the required cards and a ready deck cannot change. `registered`: main + extra + side together must hold them (siding allowed). |
 | `options.reconnect` | `false`: a human leaving ends the room. `true`: normal reconnect window and abandon grace. |
 | `options.spectators` | Watch joins (`w,<roomId>`) admitted or refused. |
-| `options.listed` | `false`: the room stays out of `/api/rooms`, `/api/getrooms` and the real-time room list (`GET-ROOMS`, `UPDATE-ROOM`, `REMOVE-ROOM`). |
+| `options.listed` | `false`: the room stays out of `/api/rooms`, `/api/getrooms` and the `GET-ROOMS` snapshot. Live `ADD-ROOM`, `UPDATE-ROOM` and `REMOVE-ROOM` broadcasts cover every reserved duel, listed or not. A reserved room always reports `canPlay: false`. |
 | `options.lobbyTimeoutSeconds` | The first duel must start within it, or the room ends as `no_show`. |
 | `options.turnTimeSeconds` | Optional. Seconds each player has per turn (integer, 60–998), emitted as the `tm` token. Unset: the room's default (450 s). The limit is per turn, not per duel: a reservation cannot cap a duel's total length. |
 

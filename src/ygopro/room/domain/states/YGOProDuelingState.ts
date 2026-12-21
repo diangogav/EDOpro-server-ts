@@ -849,9 +849,6 @@ export class YGOProDuelingState extends YGOProRoomState {
 	}
 
 	private broadcastRoomUpdate(): void {
-		if (!this.room.isListed) {
-			return;
-		}
 		this.roomListBroadcaster.broadcast({
 			action: "UPDATE-ROOM",
 			data: this.room.toRealTimePresentation(),

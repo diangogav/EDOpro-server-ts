@@ -186,13 +186,15 @@ describe("FinalizeYGOProRoom.run()", () => {
 		);
 	});
 
-	it("keeps an unlisted reserved room out of the REMOVE-ROOM broadcast", () => {
+	it("broadcasts REMOVE-ROOM for an unlisted reserved room too", () => {
 		const room = createRoomInList();
 		Object.defineProperty(room, "isListed", { get: () => false, configurable: true });
 
 		FinalizeYGOProRoom.run(room);
 
-		expect(mockInstance.broadcast).not.toHaveBeenCalled();
+		expect(mockInstance.broadcast).toHaveBeenCalledWith(
+			expect.objectContaining({ action: "REMOVE-ROOM" }),
+		);
 	});
 
 	it("is idempotent when overlapping lifecycle owners finalize the same room", () => {
