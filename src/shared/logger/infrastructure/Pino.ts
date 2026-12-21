@@ -3,6 +3,7 @@ import pretty, { type PrettyOptions } from "pino-pretty";
 import type { Transform } from "stream";
 
 import { Logger } from "../domain/Logger";
+import { contextErrorStack, serializeLogContext } from "./serializeLogContext";
 
 const color =
 	(number: number) =>
@@ -86,7 +87,7 @@ export class Pino implements Logger {
 		const msg = typeof message === "string" ? message : JSON.stringify(message);
 
 		if (context && typeof context === "object") {
-			this.logger.debug({ ...context }, msg);
+			this.logger.debug(serializeLogContext(context), msg);
 
 			// this.fileLogger.debug({ ...context }, msg);
 			return;
@@ -99,7 +100,11 @@ export class Pino implements Logger {
 		const errObj = error instanceof Error ? error : new Error(String(error));
 
 		if (context && typeof context === "object") {
-			this.logger.error({ ...context, err: errObj.stack ?? errObj.message }, errObj.message);
+			const err =
+				(error instanceof Error ? undefined : contextErrorStack(context)) ??
+				errObj.stack ??
+				errObj.message;
+			this.logger.error({ ...serializeLogContext(context), err }, errObj.message);
 
 			// this.fileLogger.error({ ...context, err: errObj.stack ?? errObj.message }, errObj.message);
 			return;
@@ -112,7 +117,7 @@ export class Pino implements Logger {
 		const msg = typeof message === "string" ? message : JSON.stringify(message);
 
 		if (context && typeof context === "object") {
-			this.logger.info({ ...context }, msg);
+			this.logger.info(serializeLogContext(context), msg);
 
 			// this.fileLogger.info({ ...context }, msg);
 			return;
@@ -125,7 +130,7 @@ export class Pino implements Logger {
 		const msg = typeof message === "string" ? message : JSON.stringify(message);
 
 		if (context && typeof context === "object") {
-			this.logger.warn({ ...context }, msg);
+			this.logger.warn(serializeLogContext(context), msg);
 
 			// this.fileLogger.warn({ ...context }, msg);
 			return;
