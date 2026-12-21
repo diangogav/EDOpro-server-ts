@@ -889,7 +889,10 @@ export class YGOProRoom extends YgoRoom {
 		this.sendSpectatorCount({ enqueue: false });
 	}
 
-	/** Whether the room shows in room lists and their real-time updates. */
+	/**
+	 * Whether the room shows in the room browser snapshots. Live room-list
+	 * broadcasts (ADD/UPDATE/REMOVE-ROOM) cover every room.
+	 */
 	get isListed(): boolean {
 		return !this.reservedDuel || this.reservedDuel.isListed;
 	}
@@ -1110,7 +1113,8 @@ export class YGOProRoom extends YgoRoom {
 			started,
 			turn: this.turn,
 			private: this.password.length > 0,
-			canPlay: !started && this._players.length < maxPlayers,
+			// Reserved seats belong to the reserved users, not to anyone browsing the list.
+			canPlay: !this.reservedDuel && !started && this._players.length < maxPlayers,
 			canWatch: true,
 			banlist: banList?.name ?? "No banlist",
 			rule: ygoproRuleLabel(this._hostInfo.rule),

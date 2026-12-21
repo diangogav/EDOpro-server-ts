@@ -70,6 +70,16 @@ describe("YGOProRoom with a reserved duel", () => {
 		expect(YGOProRoomMother.create({ command: "edison#open" }).isListed).toBe(true);
 	});
 
+	it("reports canPlay false in the room list, listed or not", () => {
+		expect(makeRoom().toRoomListDTO().canPlay).toBe(false);
+		expect(
+			makeRoom(
+				makeReservation({ options: { ...makeReservation().options, listed: true } }),
+			).toRoomListDTO().canPlay,
+		).toBe(false);
+		expect(YGOProRoomMother.create({ command: "edison#open" }).toRoomListDTO().canPlay).toBe(true);
+	});
+
 	it("never moves a seated participant to another cell", async () => {
 		const room = makeRoom();
 		await seatBoth(room);
