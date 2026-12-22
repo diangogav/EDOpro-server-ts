@@ -3,7 +3,7 @@ import EventEmitter from "events";
 
 import { PlayerInfoMessage } from "@shared/messages/client-to-server/PlayerInfoMessage";
 import { RoomLeague } from "@shared/room/admission/domain/RoomLeague";
-import { YGOProRoom } from "@ygopro/room/domain/YGOProRoom";
+import { RANKED_TIME_LIMIT_SECONDS, YGOProRoom } from "@ygopro/room/domain/YGOProRoom";
 
 import { PlayerInfoMessageMother } from "@test-support/mothers/PlayerInfoMessageMother";
 import { LoggerMock } from "@test-support/mocks/logger/LoggerMock";
@@ -60,5 +60,17 @@ describe("YGOProRoom league", () => {
 
 	it("exposes the league type in toRealTimePresentation", () => {
 		expect(create("ROOM", noPin, true).toRealTimePresentation().league).toBe("verified");
+	});
+});
+
+describe("YGOProRoom ranked turn clock", () => {
+	it("gives a ranked room the ranked time limit, whatever the host asks", () => {
+		expect(create("ROOM", noPin, true).toRoomListDTO().timeLimit).toBe(RANKED_TIME_LIMIT_SECONDS);
+		expect(create("ROOM,tm999", withPin).toRoomListDTO().timeLimit).toBe(RANKED_TIME_LIMIT_SECONDS);
+	});
+
+	it("keeps the format time limit in a casual room", () => {
+		expect(create("ROOM", noPin).toRoomListDTO().timeLimit).toBe(450);
+		expect(create("ROOM,casual,tm5", noPin, true).toRoomListDTO().timeLimit).toBe(300);
 	});
 });

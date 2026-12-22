@@ -84,6 +84,10 @@ than one mapping within that tier throws; multiple distinct tokens are allowed:
 
 Notes worth knowing:
 
+- **Ranked rooms ignore `tm<N>`**: a room in a ranked league (ticket host,
+  PIN host, ranked matchmaking) always gets a 240-second turn clock
+  (`RANKED_TIME_LIMIT_SECONDS` in `YGOProRoom.ts`). The clock refills every
+  turn, so this bounds how long an idle player can stall a ranked duel.
 - **`tcg` is an alias of `ot`** (priority tier): payload is `{ rule: 5 }` only —
   banlist and duel rule stay at the host defaults (first TCG banlist,
   duel_rule 5).
