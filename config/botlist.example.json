@@ -241,6 +241,21 @@
 		"hidden": true
 	},
 	{
+		"name": "AdvEspectro",
+		"deck": "AdvEspectro",
+		"hidden": true
+	},
+	{
+		"name": "AdvGuardia",
+		"deck": "AdvGuardia",
+		"hidden": true
+	},
+	{
+		"name": "AdvPrimero",
+		"deck": "AdvPrimero",
+		"hidden": true
+	},
+	{
 		"name": "CrWarrior",
 		"deck": "CrWarrior",
 		"hidden": true
