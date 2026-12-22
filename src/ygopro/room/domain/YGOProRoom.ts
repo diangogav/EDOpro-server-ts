@@ -70,6 +70,7 @@ const MODE_TIER = Object.values(ruleMappings);
 const FORMAT_TIER = Object.values(formatRuleMappings);
 const PRIORITY_TIER = Object.values(priorityRuleMappings);
 const RULE_MAPPING_TIERS = [MODE_TIER, FORMAT_TIER, PRIORITY_TIER];
+export const RANKED_TIME_LIMIT_SECONDS = 240;
 
 export class YGOProRoom extends YgoRoom {
 	/** Unique across room deletion/recreation and server restarts; public, never auth. */
@@ -263,6 +264,12 @@ export class YGOProRoom extends YgoRoom {
 			rankedOverride,
 			hasPin: Boolean(playerInfo.password),
 		});
+		// The clock refills every turn, so it bounds how long an idle player can
+		// stall a ranked duel. A host's explicit "tm" token still wins.
+		const hostSetTime = options.some((option) => priorityRuleMappings.tm.validate(option));
+		if (league.isRanked && !hostSetTime) {
+			hostInfo = { ...hostInfo, time_limit: RANKED_TIME_LIMIT_SECONDS };
+		}
 		const cardPool = resolveCardPool(options);
 		const banList = ygoproBanListCatalog().findLFListByIndex(hostInfo.lflist);
 		const banListHash = banList?.hash ?? 0;
