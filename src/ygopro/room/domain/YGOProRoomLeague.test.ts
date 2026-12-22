@@ -64,9 +64,14 @@ describe("YGOProRoom league", () => {
 });
 
 describe("YGOProRoom ranked turn clock", () => {
-	it("gives a ranked room the ranked time limit, whatever the host asks", () => {
+	it("gives a ranked room the ranked time limit by default", () => {
 		expect(create("ROOM", noPin, true).toRoomListDTO().timeLimit).toBe(RANKED_TIME_LIMIT_SECONDS);
-		expect(create("ROOM,tm999", withPin).toRoomListDTO().timeLimit).toBe(RANKED_TIME_LIMIT_SECONDS);
+		expect(create("ROOM", withPin).toRoomListDTO().timeLimit).toBe(RANKED_TIME_LIMIT_SECONDS);
+	});
+
+	it("keeps the host's explicit time token in a ranked room", () => {
+		expect(create("ROOM,tm999", withPin).toRoomListDTO().timeLimit).toBe(999);
+		expect(create("ROOM,time5", noPin, true).toRoomListDTO().timeLimit).toBe(300);
 	});
 
 	it("keeps the format time limit in a casual room", () => {

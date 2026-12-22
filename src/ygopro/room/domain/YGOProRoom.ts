@@ -265,8 +265,9 @@ export class YGOProRoom extends YgoRoom {
 			hasPin: Boolean(playerInfo.password),
 		});
 		// The clock refills every turn, so it bounds how long an idle player can
-		// stall a ranked duel; ranked ignores the host's "tm" token.
-		if (league.isRanked) {
+		// stall a ranked duel. A host's explicit "tm" token still wins.
+		const hostSetTime = options.some((option) => priorityRuleMappings.tm.validate(option));
+		if (league.isRanked && !hostSetTime) {
 			hostInfo = { ...hostInfo, time_limit: RANKED_TIME_LIMIT_SECONDS };
 		}
 		const cardPool = resolveCardPool(options);
