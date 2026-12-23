@@ -314,5 +314,10 @@
 		"name": "CrSerpent",
 		"deck": "CrSerpent",
 		"hidden": true
+	},
+	{
+		"name": "CrFalcon",
+		"deck": "CrFalcon",
+		"hidden": true
 	}
 ]
