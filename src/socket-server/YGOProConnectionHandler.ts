@@ -16,6 +16,7 @@ import { MatchmakingConnectionFactory } from "@ygopro/matchmaking/application/Ma
 
 import { MessageEmitter } from "@shared/messages/MessageEmitter";
 import { ygoproReconnectRoute } from "./YGOProReconnectRoute";
+import { closeContext } from "./closeContext";
 
 /** No-op default: a socket server that never received a real factory (e.g. a
  * unit test constructing this handler directly) simply never wires matchmaking. */
@@ -117,7 +118,10 @@ export class YGOProConnectionHandler {
 		});
 
 		socket.onClose(() => {
-			connectionLogger.info(`roomId: ${socket.roomId} - client disconnected`);
+			connectionLogger.info(
+				`roomId: ${socket.roomId} - client disconnected`,
+				closeContext(socket.closeInfo),
+			);
 			const disconnectHandler = createDisconnectHandler(socket, this.roomFinder, connectionLogger);
 			disconnectHandler.run();
 		});

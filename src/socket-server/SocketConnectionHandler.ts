@@ -16,6 +16,7 @@ import { createDisconnectHandler } from "src/bootstrap/disconnectHandler";
 import { RoomFinder } from "../shared/room/application/RoomFinder";
 import { ISocket } from "../shared/socket/domain/ISocket";
 import { CheckIfUseCanJoin } from "@edopro/room/application/CheckIfUserCanJoin";
+import { closeContext } from "./closeContext";
 
 export class SocketConnectionHandler {
 	constructor(
@@ -87,7 +88,10 @@ export class SocketConnectionHandler {
 		});
 
 		socket.onClose(() => {
-			connectionLogger.info(`roomId: ${socket.roomId} - client disconnected`);
+			connectionLogger.info(
+				`roomId: ${socket.roomId} - client disconnected`,
+				closeContext(socket.closeInfo),
+			);
 			const disconnectHandler = createDisconnectHandler(socket, this.roomFinder, connectionLogger);
 			disconnectHandler.run();
 		});

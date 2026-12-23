@@ -31,6 +31,39 @@ describe("WebSocketClientSocket", () => {
 		});
 	});
 
+	describe("closeInfo", () => {
+		const fireClose = (raw: WebSocket, code: number, reason: string): void => {
+			for (const [event, handler] of (raw.on as jest.Mock).mock.calls) {
+				if (event === "close")
+					(handler as (code: number, reason: Buffer) => void)(code, Buffer.from(reason));
+			}
+		};
+
+		it("is undefined while the connection is open", () => {
+			expect(new WebSocketClientSocket(makeRawSocket()).closeInfo).toBeUndefined();
+		});
+
+		it("records the code and reason the peer closed with", () => {
+			const raw = makeRawSocket();
+			const socket = new WebSocketClientSocket(raw);
+
+			fireClose(raw, 1006, "abnormal");
+
+			expect(socket.closeInfo).toMatchObject({ code: 1006, reason: "abnormal", byServer: false });
+			expect(socket.closeInfo?.idleMs).toBeGreaterThanOrEqual(0);
+		});
+
+		it("marks a close this server asked for", () => {
+			const raw = makeRawSocket();
+			const socket = new WebSocketClientSocket(raw);
+
+			socket.close();
+			fireClose(raw, 1005, "");
+
+			expect(socket.closeInfo).toMatchObject({ code: 1005, reason: "", byServer: true });
+		});
+	});
+
 	describe("closeGracefully", () => {
 		beforeEach(() => jest.useFakeTimers());
 		afterEach(() => jest.useRealTimers());

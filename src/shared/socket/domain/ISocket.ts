@@ -59,5 +59,20 @@ export interface ISocket {
 	closeSuperseded(): void;
 	remoteAddress: string | undefined;
 	closed: boolean;
+	/**
+	 * How the connection ended, once it has: the close code and reason the
+	 * peer sent, and whether this server asked for the close. Only for the
+	 * disconnect log line; nothing decides on it.
+	 */
+	readonly closeInfo?: SocketCloseInfo;
 	removeAllListeners(): void;
+}
+
+export interface SocketCloseInfo {
+	readonly code: number;
+	readonly reason: string;
+	/** True when this server called close() before the peer closed. */
+	readonly byServer: boolean;
+	/** Milliseconds between the last inbound frame and the close. */
+	readonly idleMs: number;
 }

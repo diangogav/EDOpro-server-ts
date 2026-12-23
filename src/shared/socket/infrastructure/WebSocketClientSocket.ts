@@ -1,6 +1,6 @@
 import WebSocket from "ws";
 
-import { ISocket } from "../domain/ISocket";
+import { ISocket, SocketCloseInfo } from "../domain/ISocket";
 import {
 	SESSION_SUPERSEDED_CLOSE_CODE,
 	SESSION_SUPERSEDED_CLOSE_REASON,
@@ -18,6 +18,8 @@ export class WebSocketClientSocket implements ISocket {
 	private inboundAt = Date.now();
 	private isClosed = false;
 	private isClosing = false;
+	private closeRequested = false;
+	private closedWith?: SocketCloseInfo;
 	private messageCallback?: (data: WebSocket.Data) => void;
 	private closeCallback?: () => void;
 
@@ -30,8 +32,14 @@ export class WebSocketClientSocket implements ISocket {
 		};
 		this.socket.on("message", markInbound);
 		this.socket.on("pong", markInbound);
-		this.socket.on("close", () => {
+		this.socket.on("close", (code?: number, reason?: Buffer) => {
 			this.isClosed = true;
+			this.closedWith = {
+				code: typeof code === "number" ? code : 0,
+				reason: Buffer.isBuffer(reason) ? reason.toString("utf8") : "",
+				byServer: this.closeRequested,
+				idleMs: Date.now() - this.inboundAt,
+			};
 		});
 		this.socket.on("error", () => {
 			this.isClosed = true;
@@ -74,6 +82,7 @@ export class WebSocketClientSocket implements ISocket {
 	}
 
 	close(): void {
+		this.closeRequested = true;
 		this.socket.close();
 	}
 
@@ -109,6 +118,10 @@ export class WebSocketClientSocket implements ISocket {
 		} else {
 			this.socket.close(code, reason);
 		}
+	}
+
+	get closeInfo(): SocketCloseInfo | undefined {
+		return this.closedWith;
 	}
 
 	get lastInboundAt(): number {
