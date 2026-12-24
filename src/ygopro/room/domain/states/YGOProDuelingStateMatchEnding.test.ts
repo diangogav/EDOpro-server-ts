@@ -163,4 +163,26 @@ describe("YGOProDuelingState.determineNextPhase() — match-finished branch", ()
 			duelWinReasons: ["1"],
 		});
 	});
+	it("hands the replays sent to the players to GAME_OVER subscribers", () => {
+		const publish = jest.fn();
+		const room = makeRoom({ duelIds: ["d1"], edoBanListHash: 1 });
+		const state = buildState(room, { info: jest.fn() } as unknown as Logger);
+		const replayCapture = { games: [], evrp: Buffer.from([1]), seats: [] };
+		Object.assign(state, { eventBus: { publish }, replayCapture });
+
+		(state as unknown as { dispatchGameOverDomainEvent(): void }).dispatchGameOverDomainEvent();
+
+		expect(publish.mock.calls[0][1].data.replay).toBe(replayCapture);
+	});
+
+	it("publishes no replay when none was captured", () => {
+		const publish = jest.fn();
+		const room = makeRoom({ duelIds: ["d1"], edoBanListHash: 1 });
+		const state = buildState(room, { info: jest.fn() } as unknown as Logger);
+		Object.assign(state, { eventBus: { publish } });
+
+		(state as unknown as { dispatchGameOverDomainEvent(): void }).dispatchGameOverDomainEvent();
+
+		expect(publish.mock.calls[0][1].data).not.toHaveProperty("replay");
+	});
 });

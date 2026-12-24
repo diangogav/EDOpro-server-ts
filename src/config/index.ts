@@ -48,6 +48,18 @@ export const config = {
 	ranking: {
 		enabled: process.env.RANK_ENABLED === "true",
 	},
+	replayArchive: {
+		enabled: flagFromEnv(process.env.REPLAY_ARCHIVE_ENABLED),
+		/** Ban list names to keep, case-insensitive; empty keeps every match. */
+		formats: (process.env.REPLAY_ARCHIVE_FORMATS ?? "")
+			.split(",")
+			.map((name) => name.trim())
+			.filter((name) => name !== ""),
+		endpoint: process.env.R2_REPLAYS_ENDPOINT ?? "",
+		bucket: process.env.R2_REPLAYS_BUCKET ?? "",
+		accessKeyId: process.env.R2_REPLAYS_ACCESS_KEY_ID ?? "",
+		secretAccessKey: process.env.R2_REPLAYS_SECRET_ACCESS_KEY ?? "",
+	},
 	rankGroups: {
 		path: process.env.RANK_GROUPS_PATH ?? "./config/rank-groups.json",
 	},

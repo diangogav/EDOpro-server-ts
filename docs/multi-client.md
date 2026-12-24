@@ -65,4 +65,4 @@ it.
 
 ## Game over event
 
-`GameOverDomainEvent` is published in three places that must stay in sync: `FinishDuelHandler` (EDOPro), `YGOProDuelingState` and `EndMatchByAbandon` (YGOPro).
+`GameOverDomainEvent` is published in three places that must stay in sync: `FinishDuelHandler` (EDOPro), `YGOProDuelingState` and `EndMatchByAbandon` (YGOPro). Only `YGOProDuelingState` sets `replay`, with the files it just sent to the players; the `replay-archive` plugin keeps them in the replay bucket.
