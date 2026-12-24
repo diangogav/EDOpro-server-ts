@@ -52,6 +52,10 @@ import {
 	YGOProStocTeammateSurrender,
 } from "ygopro-msg-encode";
 import { EvrpSerializer } from "../replay/EvrpSerializer";
+import {
+	MatchReplayCapture,
+	MatchReplayGameCapture,
+} from "@shared/room/domain/match/domain/MatchReplayCapture";
 import { GameOverDomainEvent } from "@shared/room/domain/match/domain/domain-events/GameOverDomainEvent";
 import { logReconnectAttempt } from "@shared/room/domain/reconnect/logReconnectAttempt";
 import { redactSecret } from "@shared/logger/domain/redactSecret";
@@ -60,6 +64,8 @@ export class YGOProDuelingState extends YGOProRoomState {
 	private readonly eventBus: EventBus;
 	private readonly ocgCore: OCGCore;
 	private readonly pendingSurrenders = new Set<number>();
+	/** The replays sent at the end of the match, handed to GAME_OVER subscribers. */
+	private replayCapture: MatchReplayCapture | null = null;
 
 	constructor(
 		private readonly room: YGOProRoom,
@@ -695,8 +701,9 @@ export class YGOProDuelingState extends YGOProRoomState {
 
 		this.removeAllListener();
 		this.disposeCore();
-		await this.sendAllReplays();
-		await this.sendAllEvrp();
+		const games = await this.sendAllReplays();
+		const evrp = await this.sendAllEvrp();
+		this.replayCapture = { games, evrp, seats: this.replaySeats() };
 		this.sendDuelEndAndDisconnect();
 	}
 
@@ -714,15 +721,35 @@ export class YGOProDuelingState extends YGOProRoomState {
 		}
 	}
 
-	private async sendAllReplays(): Promise<void> {
+	private async sendAllReplays(): Promise<MatchReplayGameCapture[]> {
 		const duelRecords = this.room.duelRecords;
+		const games: MatchReplayGameCapture[] = [];
 
 		for (let i = 0; i < duelRecords.length; i++) {
-			const replayBuffer = this.generateReplayBuffer(i, duelRecords[i]);
-			if (!replayBuffer) continue;
+			const record = duelRecords[i];
+			const replay = this.buildReplay(i, record);
+			games.push({
+				yrp: replay?.file ?? null,
+				winPosition: record.winPosition ?? null,
+				winReason: record.winReason ?? null,
+				startedAt: record.startTime,
+				endedAt: record.endTime ?? null,
+			});
+			if (!replay) continue;
 
-			this.broadcastReplay(i + 1, duelRecords.length, replayBuffer);
+			this.broadcastReplay(i + 1, duelRecords.length, replay.payload);
 		}
+
+		return games;
+	}
+
+	private replaySeats(): MatchReplayCapture["seats"] {
+		return this.room.players.map((client: YGOProClient) => ({
+			userId: client.isInternal ? null : client.id,
+			team: client.team,
+			position: client.position,
+			isBot: client.isInternal,
+		}));
 	}
 
 	/**
@@ -733,7 +760,7 @@ export class YGOProDuelingState extends YGOProRoomState {
 	 * Any serialization or send failure is caught and logged; it MUST NOT
 	 * propagate to the caller (R2 failure isolation).
 	 */
-	private async sendAllEvrp(): Promise<void> {
+	private async sendAllEvrp(): Promise<Buffer | null> {
 		try {
 			const gz = EvrpSerializer.serialize(this.room, this.room.duelRecords);
 			const frames = EvrpSerializer.toFrames(gz);
@@ -745,18 +772,27 @@ export class YGOProDuelingState extends YGOProRoomState {
 					client.sendMessageToClient(frame);
 				});
 			}
+
+			return gz;
 		} catch (err) {
 			this.logger.error(String(err), { context: "sendAllEvrp" });
+
+			return null;
 		}
 	}
 
-	private generateReplayBuffer(index: number, duelRecord: DuelRecord): Buffer | null {
+	/** The `.yrp` file of one game and the STOC_REPLAY frame that carries it to the clients. */
+	private buildReplay(
+		index: number,
+		duelRecord: DuelRecord,
+	): { file: Uint8Array; payload: Buffer } | null {
 		try {
 			const replayData = duelRecord.toYrp(this.room);
 			const replayMsg = new YGOProStocReplay().fromPartial({
 				replay: replayData,
 			});
-			return Buffer.from(replayMsg.toFullPayload());
+
+			return { file: replayData.toYrp(), payload: Buffer.from(replayMsg.toFullPayload()) };
 		} catch (err) {
 			this.logger.error(String(err), { duelIndex: index });
 			return null;
@@ -806,6 +842,7 @@ export class YGOProDuelingState extends YGOProRoomState {
 					reservationId: this.room.reservedDuel.id,
 					duelWinReasons: this.room.duelWinReasons(),
 				}),
+				...(this.replayCapture && { replay: this.replayCapture }),
 			}),
 		);
 	}

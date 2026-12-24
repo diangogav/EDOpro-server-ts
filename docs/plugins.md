@@ -77,6 +77,8 @@ bus.subscribe(GameOverDomainEvent.DOMAIN_EVENT, {
 		// event.data: roomId, matchId, duelIds, bestOf, players, date,
 		//             banListHash, banListName, ranked
 		//             (+ reservationId, duelWinReasons for reserved rooms)
+		//             (+ replay on a normal YGOPro match end: the .yrp of each
+		//                game, the gzipped .evrp and the seats, bots marked)
 	},
 });
 ```

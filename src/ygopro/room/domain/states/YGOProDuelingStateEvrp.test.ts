@@ -10,9 +10,15 @@
  */
 
 import { mock } from "jest-mock-extended";
+import { gunzipSync } from "node:zlib";
 import { ChatColor, YGOProStocChat } from "ygopro-msg-encode";
+import { YGOProYrp } from "ygopro-yrp-encode";
 
 import { Logger } from "@shared/logger/domain/Logger";
+import {
+	MatchReplayGameCapture,
+	MatchReplaySeat,
+} from "@shared/room/domain/match/domain/MatchReplayCapture";
 import { DuelRecordMother } from "@test-support/mothers/room/DuelRecordMother";
 
 import { DuelRecord } from "../DuelRecord";
@@ -27,7 +33,9 @@ const HOST_INFO = {
 };
 
 type TestableDuelingState = {
-	sendAllEvrp(): Promise<void>;
+	sendAllEvrp(): Promise<Buffer | null>;
+	sendAllReplays(): Promise<MatchReplayGameCapture[]>;
+	replaySeats(): MatchReplaySeat[];
 	broadcastReplay(index: number, total: number, replayBuffer: Buffer): void;
 };
 
@@ -89,6 +97,12 @@ describe("YGOProDuelingState.sendAllEvrp()", () => {
 		});
 	});
 
+	it("returns the gzipped envelope it sent", async () => {
+		const gz = await buildState(makeRoom(), mock<Logger>()).sendAllEvrp();
+
+		expect(JSON.parse(gunzipSync(gz as Buffer).toString("utf8")).duels).toHaveLength(1);
+	});
+
 	describe("failure isolation", () => {
 		function makeRoomWithBrokenRecord() {
 			const broken = DuelRecordMother.create();
@@ -98,10 +112,10 @@ describe("YGOProDuelingState.sendAllEvrp()", () => {
 			return makeRoom({ duelRecords: [broken as DuelRecord] });
 		}
 
-		it("swallows a serialization error instead of propagating it", async () => {
+		it("swallows a serialization error and returns no envelope", async () => {
 			await expect(
 				buildState(makeRoomWithBrokenRecord(), mock<Logger>()).sendAllEvrp(),
-			).resolves.toBeUndefined();
+			).resolves.toBeNull();
 		});
 
 		it("logs the error when serialization throws", async () => {
@@ -134,5 +148,52 @@ describe("YGOProDuelingState.broadcastReplay()", () => {
 		const hintFrame = client.sendMessageToClient.mock.calls[0]?.[0] as Buffer;
 		const hint = new YGOProStocChat().fromPayload(hintFrame.subarray(3));
 		expect(hint.player_type).toBe(ChatColor.LIGHTBLUE);
+	});
+});
+
+describe("YGOProDuelingState.sendAllReplays()", () => {
+	it("returns each game's yrp file with its result", async () => {
+		const record = DuelRecordMother.create();
+		record.winPosition = 1;
+		record.winReason = 0;
+		const state = buildState(makeRoom({ duelRecords: [record], isTag: false }), mock<Logger>());
+
+		const [game] = await state.sendAllReplays();
+
+		const seed = new YGOProYrp().fromYrp(game?.yrp as Uint8Array).header?.seedSequence ?? [];
+		expect([...seed].slice(0, record.seed.length)).toEqual(record.seed);
+		expect(game).toMatchObject({ winPosition: 1, winReason: 0, startedAt: record.startTime });
+	});
+
+	it("keeps a null file for a game whose yrp cannot be built", async () => {
+		const broken = DuelRecordMother.create();
+		jest.spyOn(broken, "toYrp").mockImplementation(() => {
+			throw new Error("encode failure");
+		});
+		const client = makeClient();
+		const state = buildState(
+			makeRoom({ duelRecords: [broken], clients: [client] }),
+			mock<Logger>(),
+		);
+
+		const games = await state.sendAllReplays();
+
+		expect(games.map((game) => game.yrp)).toEqual([null]);
+		expect(client.sendMessageToClient).not.toHaveBeenCalled();
+	});
+});
+
+describe("YGOProDuelingState.replaySeats()", () => {
+	it("keeps account ids and marks the bot seat without an id", () => {
+		const players = [
+			{ id: "user-1", team: 0, position: 0, isInternal: false },
+			{ id: "bot-name-id", team: 1, position: 1, isInternal: true },
+		];
+		const state = buildState(makeRoom({ players }), mock<Logger>());
+
+		expect(state.replaySeats()).toEqual([
+			{ userId: "user-1", team: 0, position: 0, isBot: false },
+			{ userId: null, team: 1, position: 1, isBot: true },
+		]);
 	});
 });
