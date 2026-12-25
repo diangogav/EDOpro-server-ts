@@ -205,6 +205,12 @@
 			"from": "ygopro-fluorohydride-scripts"
 		},
 		{
+			"comment": "Graverobber fix from evolution-assets: an activated Spell taken from the opponent stays on the field (UDE Netrep ruling); must follow the base scripts rule",
+			"target": "ygopro/base/script/c61705417.lua",
+			"from": "evolution-assets",
+			"file": "ygopro/script-overrides/c61705417.lua"
+		},
+		{
 			"comment": "Classic (pre-errata) variants for edison/hat — alt-coded cards, format legality via lflists",
 			"target": "ygopro/classic/classic.cdb",
 			"from": "evolution-assets",
