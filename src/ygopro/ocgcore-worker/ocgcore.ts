@@ -737,7 +737,9 @@ export class OCGCore {
 		}
 
 		if (processedMessage instanceof YGOProMsgWin) {
-			await this.ocgcore?.dispose();
+			// The same single disposal the room uses: it clears the core, so the
+			// advance loop stops and the room's own dispose finds nothing to free.
+			this.disposeWithTimeout(false);
 			return;
 		}
 
@@ -764,6 +766,12 @@ export class OCGCore {
 	}
 
 	private async handleAdvanceError(error: unknown): Promise<void> {
+		if (!this.ocgcore) {
+			// The duel already ended and its core was freed: the worker answers
+			// the next step with an error, and the result is already decided.
+			this.logger.debug("Advance stopped after the core was disposed", { error });
+			return;
+		}
 		const isTimeout = OcgcoreProcessTimeoutError.is(error);
 		this.logger.error("Error while advancing ocgcore", { error, isTimeout });
 

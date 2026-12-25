@@ -120,4 +120,36 @@ describe("OCGCore advance error", () => {
 		expect(worker.advance).toHaveBeenCalledTimes(1);
 		expect(worker.dispose).toHaveBeenCalledTimes(1);
 	});
+
+	it("stays quiet when the core was disposed before the worker answered", async () => {
+		const { ocgCore, worker, players, errorSpy } = setup(new Error("Worker has been finalized"));
+		worker.advance.mockImplementation(async function* () {
+			ocgCore.dispose();
+			yield* [];
+			throw new Error("Worker has been finalized");
+		});
+
+		await ocgCore.advance();
+
+		expect(errorSpy).not.toHaveBeenCalled();
+		players.forEach((player) => expect(sentPayloads(player)).toEqual([]));
+	});
+
+	it("frees the core once when the duel is won and stops advancing", async () => {
+		const { ocgCore, worker, players, errorSpy } = setup(new Error("Worker has been finalized"));
+		const win = new YGOProMsgWin().fromPartial({ type: 0x1, player: 0 });
+		worker.advance.mockImplementation(async function* () {
+			yield { message: win };
+			throw new Error("Worker has been finalized");
+		});
+
+		await ocgCore.advance();
+		ocgCore.dispose();
+		await new Promise((resolve) => setImmediate(resolve));
+
+		expect(ocgCore.hasOcgcore()).toBe(false);
+		expect(worker.dispose).toHaveBeenCalledTimes(1);
+		expect(errorSpy).not.toHaveBeenCalled();
+		players.forEach((player) => expect(sentPayloads(player)).toEqual([]));
+	});
 });
