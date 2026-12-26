@@ -1,5 +1,43 @@
 # Changelog
 
+## [2.20.0](https://github.com/diangogav/EDOpro-server-ts/compare/v2.19.0...v2.20.0) (2026-12-26)
+
+
+### ✨ Features
+
+* **bots:** add the week 4 advent bosses to the botlist ([#539](https://github.com/diangogav/EDOpro-server-ts/issues/539)) ([55fc9ac](https://github.com/diangogav/EDOpro-server-ts/commit/55fc9ac727955e9d400bac9c0bf4e7e63178c1b0))
+* **chronicles:** list the bot of the first visiting god ([#541](https://github.com/diangogav/EDOpro-server-ts/issues/541)) ([61ff0b7](https://github.com/diangogav/EDOpro-server-ts/commit/61ff0b7412307f72b3dff956bba5ff09d1d85e9e))
+* **http:** accept duel performance summaries from the client ([#536](https://github.com/diangogav/EDOpro-server-ts/issues/536)) ([a172d49](https://github.com/diangogav/EDOpro-server-ts/commit/a172d4955cf2d80a566421e5bfe806c62f701a49))
+* **http:** log diagnostics reported by the player client ([#526](https://github.com/diangogav/EDOpro-server-ts/issues/526)) ([065c05a](https://github.com/diangogav/EDOpro-server-ts/commit/065c05a7984fb531042dae06b7b5f68198f714be))
+* **http:** log the first-duel funnel steps reported by the player client ([#527](https://github.com/diangogav/EDOpro-server-ts/issues/527)) ([e6655f0](https://github.com/diangogav/EDOpro-server-ts/commit/e6655f061554b6a09fb39c4731db8ae124238a06))
+* **rating:** keep Elo continuous across seasons ([#521](https://github.com/diangogav/EDOpro-server-ts/issues/521)) ([4a57acb](https://github.com/diangogav/EDOpro-server-ts/commit/4a57acbfd77fa06f867df2cc698fd1f19cd43bfb))
+* **replays:** archive finished match replays in R2 through a plugin ([#543](https://github.com/diangogav/EDOpro-server-ts/issues/543)) ([04e5983](https://github.com/diangogav/EDOpro-server-ts/commit/04e5983a9f312e9f4da6ba32ebd7a59ce139cd04))
+* **rooms:** add the chronicles format and its campaign bots ([#535](https://github.com/diangogav/EDOpro-server-ts/issues/535)) ([f15b7c2](https://github.com/diangogav/EDOpro-server-ts/commit/f15b7c2a01034ae45e8039ad1317c90af5b5f30e))
+* **rooms:** cap the ranked turn clock at 240 seconds ([#540](https://github.com/diangogav/EDOpro-server-ts/issues/540)) ([7076d87](https://github.com/diangogav/EDOpro-server-ts/commit/7076d87bb5b52905dfacb004997ab929b57fb222))
+* **socket:** log the close code and who closed on disconnect ([bd4db73](https://github.com/diangogav/EDOpro-server-ts/commit/bd4db735740a0063889add878fbea5e5e2d93b36))
+* **windbot:** add the Advent week 2 bots to the botlist ([#532](https://github.com/diangogav/EDOpro-server-ts/issues/532)) ([a68823b](https://github.com/diangogav/EDOpro-server-ts/commit/a68823b1d0f589dd55244ad7f70b74177ebde1a1))
+* **windbot:** add the Advent week 3 bots to the botlist ([#534](https://github.com/diangogav/EDOpro-server-ts/issues/534)) ([cf8fd58](https://github.com/diangogav/EDOpro-server-ts/commit/cf8fd58366b2190e0a332afb331f37625432c14c))
+* **ygopro:** trace replay decisions in the WindBot log format ([#546](https://github.com/diangogav/EDOpro-server-ts/issues/546)) ([3219396](https://github.com/diangogav/EDOpro-server-ts/commit/3219396cf80d6369408b5d3a58cec53767e3bb11))
+
+
+### 🐛 Bug Fixes
+
+* **logger:** keep the real error and its cause in logs ([#537](https://github.com/diangogav/EDOpro-server-ts/issues/537)) ([b597f27](https://github.com/diangogav/EDOpro-server-ts/commit/b597f2711cf8e166f2ea09f7e7223dc9c65795a3))
+* **ocgcore:** stop advancing once a won duel frees its core ([#545](https://github.com/diangogav/EDOpro-server-ts/issues/545)) ([f7c8c11](https://github.com/diangogav/EDOpro-server-ts/commit/f7c8c113bf183064e43f748314f199a5fe803d42))
+* **reconnect:** resend card confirmations before the pending prompt ([#531](https://github.com/diangogav/EDOpro-server-ts/issues/531)) ([502b1d8](https://github.com/diangogav/EDOpro-server-ts/commit/502b1d8097aed7222a612e9bc901d6c0b33f898b))
+* **reconnect:** send the seat's deck on account resume in every phase ([#530](https://github.com/diangogav/EDOpro-server-ts/issues/530)) ([e3a7ad6](https://github.com/diangogav/EDOpro-server-ts/commit/e3a7ad6038cb482d8652a111b1df804f39f120f5))
+* **resources:** copy the Graverobber script fix over the base script ([#544](https://github.com/diangogav/EDOpro-server-ts/issues/544)) ([f487c20](https://github.com/diangogav/EDOpro-server-ts/commit/f487c207ccb3d37a3f15211832e87dc0fa542ea2))
+* **resources:** take the Master Duel ban list from evolution-assets ([#528](https://github.com/diangogav/EDOpro-server-ts/issues/528)) ([40bde80](https://github.com/diangogav/EDOpro-server-ts/commit/40bde80a5ef7ac271eec6b7b58216e320ed7ad33))
+* **room:** close the duel start gaps a modified client could use ([#519](https://github.com/diangogav/EDOpro-server-ts/issues/519)) ([b95a5ce](https://github.com/diangogav/EDOpro-server-ts/commit/b95a5ced4ccd987c283887533bdce563992a3628))
+* **room:** let the host start a full tag room ([#524](https://github.com/diangogav/EDOpro-server-ts/issues/524)) ([1667f6d](https://github.com/diangogav/EDOpro-server-ts/commit/1667f6d66a0bb30b801061c0832f3ea3f1f66f28))
+* **rooms:** announce and clean up every reserved duel in the live room list ([#538](https://github.com/diangogav/EDOpro-server-ts/issues/538)) ([e292908](https://github.com/diangogav/EDOpro-server-ts/commit/e2929085a6094f5ce5edb1512445f8d18f5837d1))
+* **ygopro:** skip the card-load worker when no card source changed ([#533](https://github.com/diangogav/EDOpro-server-ts/issues/533)) ([dfeb04b](https://github.com/diangogav/EDOpro-server-ts/commit/dfeb04b003bd60e0b1acda857f76baa9fa763441))
+
+
+### ⏪ Reverts
+
+* restore the format turn clock in ranked rooms ([#542](https://github.com/diangogav/EDOpro-server-ts/issues/542)) ([fde51b7](https://github.com/diangogav/EDOpro-server-ts/commit/fde51b799ff51a39268d9471ffd5244877707ed6))
+
 ## [2.19.0](https://github.com/diangogav/EDOpro-server-ts/compare/v2.18.0...v2.19.0) (2026-11-30)
 
 
