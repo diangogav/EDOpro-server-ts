@@ -25,6 +25,10 @@ srvpro2-compatible server for YGOPro clients (Koishi, YGO Mobile, YGOPro). **srv
 - TCG rooms (`toot`, `to`, `tr`, `tomr`, `tmr`, the default room and matchmaking) use `getNewestTCGIndex()`: the most recent dated `YYYY.MM TCG` list. A newer TCG list the YGOPro database has not shipped yet is bridged from evolution-assets as `formats/tcg`, appended last to `runtime.ygopro.standard` so no other list moves; remove it once the database ships the list.
 - Format sources live in `resources/ygopro/alternatives/<format>/` (`cards.cdb`, `lflist.conf`, `script/`), assembled into the gitignored `resources/current/`.
 
+## Replay decision traces
+
+`replay-traces/` turns an archived `.yrp` into one decision log per seat, in the line format WindBot writes with `DecisionLogDir`, so the bot lab (`evolution-bot-lab`) reads human and bot choices with the same tools. `KoishiReplayEngine` boots the duel like `OcgcoreWorker.init` (pool scripts, card reader, base and extra scripts) and steps it with the recorded answers; `traceDecisions` writes the lines and refuses a game whose replay no longer matches the scripts (`retry`, `responses-left`, `winner-mismatch`). Run it with `node dist/src/scripts/replay-decisions.js --pool <pool> [--winner <duel player>] --out <dir> <file.yrp>` after `pnpm build` (`node src/scripts/replay-decisions.js` inside the server image, where `dist/` is the app root). Tag duels are not supported.
+
 ## SOPs
 
 ### Adding a room format
