@@ -10,7 +10,7 @@ import { YGOProResourceLoader } from "@ygopro/ygopro/YGOProResourceLoader";
 
 /**
  * Replays one `.yrp` on the core and writes the decision log of each seat in the
- * format WindBot writes (`seat-<duel player>.jsonl`), for the bot lab to read.
+ * format WindBot writes (`seat-<duel player>.jsonl`).
  *
  * Usage (locally after `pnpm build`; inside the server image drop the `dist/` prefix):
  *   node dist/src/scripts/replay-decisions.js --pool standard [--winner 0|1] [--duel 1] \

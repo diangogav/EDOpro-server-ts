@@ -27,7 +27,7 @@ srvpro2-compatible server for YGOPro clients (Koishi, YGO Mobile, YGOPro). **srv
 
 ## Replay decision traces
 
-`replay-traces/` turns an archived `.yrp` into one decision log per seat, in the line format WindBot writes with `DecisionLogDir`, so the bot lab (`evolution-bot-lab`) reads human and bot choices with the same tools. `KoishiReplayEngine` boots the duel like `OcgcoreWorker.init` (pool scripts, card reader, base and extra scripts) and steps it with the recorded answers; `traceDecisions` writes the lines and refuses a game whose replay no longer matches the scripts (`retry`, `responses-left`, `winner-mismatch`). Run it with `node dist/src/scripts/replay-decisions.js --pool <pool> [--winner <duel player>] --out <dir> <file.yrp>` after `pnpm build` (`node src/scripts/replay-decisions.js` inside the server image, where `dist/` is the app root). Tag duels are not supported.
+`replay-traces/` turns an archived `.yrp` into one decision log per seat, in the line format WindBot writes with `DecisionLogDir`. `KoishiReplayEngine` boots the duel like `OcgcoreWorker.init` (pool scripts, card reader, base and extra scripts) and steps it with the recorded answers; `traceDecisions` writes the lines and refuses a game whose replay no longer matches the scripts (`retry`, `responses-left`, `winner-mismatch`). Run it with `node dist/src/scripts/replay-decisions.js --pool <pool> [--winner <duel player>] --out <dir> <file.yrp>` after `pnpm build` (`node src/scripts/replay-decisions.js` inside the server image, where `dist/` is the app root). Tag duels are not supported.
 
 ## SOPs
 
