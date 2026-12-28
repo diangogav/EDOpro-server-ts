@@ -10,6 +10,7 @@ import { PlayerInfoMessage } from "@shared/messages/client-to-server/PlayerInfoM
 
 import { ErrorMessageType, YGOProCtosJoinGame } from "ygopro-msg-encode";
 import { MessageRepository } from "@ygopro/room/domain/messages/MessageRepository";
+import { expandRoomCodesInPass } from "@ygopro/room/domain/roomCode";
 import { Redis } from "@shared/db/redis/infrastructure/Redis";
 import { isRateLimited } from "@shared/rate-limit/application/isRateLimited";
 
@@ -107,10 +108,15 @@ export class YGOProJoinHandler implements JoinMessageHandler {
 		// fixed here: joining the tail back would have to change host and joiner
 		// parsing simultaneously and would lock out rooms alive during a rollout.
 		// AI/AIJOIN strategies read ctx.rawPass directly, so they are unaffected.
-		const [command, password = ""] = joinMessage.pass.split("#");
+		// A room code ("~" and six base62 characters) stands for plain room
+		// tokens: expand it before any strategy or the rule parser reads the
+		// command, and before anything lowercases it (the code is case
+		// sensitive). See docs/join-commands.md, "Room codes".
+		const pass = expandRoomCodesInPass(joinMessage.pass);
+		const [command, password = ""] = pass.split("#");
 
 		const ctx: JoinContext = {
-			rawPass: joinMessage.pass,
+			rawPass: pass,
 			command,
 			password,
 			playerInfo: playerInfoMessage,
