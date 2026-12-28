@@ -22,6 +22,8 @@ Evidence references point at the current source; update them if files move.
 
 Examples: `tcg`, `edison#myroom`, `nc,ns,ai#Blackwing`, `m,tt#duel1`.
 
+A room code token (`~` and six base62 characters) is expanded into plain tokens before the split; see §13.
+
 ## 2. Join pipeline
 
 ```
@@ -593,6 +595,43 @@ An accepted direct challenge from the online list ([presence](./presence.md#chal
 - Otherwise the context's `command`, `password` and `rawPass` become the stored room's (`goat`, `toot,casual`, `speed,casual`, …, and its internal password) and the join goes to the first strategy of the rest of the chain that matches the rewritten context: `SpeedDuelJoinStrategy` for `speed`, `TicketJoinStrategy` for a ticketed socket (a ranked room is a Verified one; the `casual` token keeps a casual room casual), `DefaultJoinStrategy` otherwise. The first player opens the room through `findOrCreateRoom`'s non-pairing path and the second finds it by name and password.
 
 Rooms are best of one, or best of three when the challenge asked for it (the `m` token: `goat,m`, `toot,m,casual`). The code is not consumed on use, so a player can rejoin while it lives.
+
+## 13. Room codes (`~<6 base62 characters>`)
+
+A room code packs the room options of a command into one token, so a client can send options that do not fit the 20-character join field as plain tokens (`m,toot,tcgsegoc,casual#ab12` is 27 characters; `~2VO557#ab12` is 12). `YGOProJoinHandler` expands every code of the command segment into the plain tokens it stands for (`expandRoomCodesInPass`, `src/ygopro/room/domain/roomCode.ts`) **before** it splits the pass and before any strategy runs. The strategies, the rule parser and room identity (§4) see only plain tokens: a room made from a code is the same room as one made from its tokens. The code is case sensitive, so the expansion runs before anything lowercases the command. The password segment is kept as sent.
+
+A code sits anywhere among other tokens (`~2VO557,mmabc12`, `lf2026.7,~2Z94E8`) and is replaced in place. A token that is not a valid code (wrong length, a character outside base62, an unknown version, a field value outside the schema) stays as it is, so the rule parser ignores it like any unknown token.
+
+### Schema, version 0
+
+35 bits, most significant first, written in base62 (`0-9a-zA-Z`) and left-padded to 6 characters.
+
+| Field | Bits | Value | Token |
+|---|---|---|---|
+| Version | 2 | 0 | none |
+| Mode | 2 | 0 single, 1 match, 2 tag | `m`, `t` |
+| Best of | 2 | index in 1, 3, 5, 7 | `bo<n>` when not the mode's default (match 3, otherwise 1) |
+| Format | 5 | index in the format table | the format token |
+| Start LP | 7 | LP / 500 | `lp<n>` when not 8000 |
+| Time | 3 | 0 default, 1 none, 2 1 min, 3 3 min, 4 5 min, 5 15 min | `tm<n>` when not the default |
+| Master Rule | 3 | 0 the format's own, 1-5 | `mr<n>` when not 0 |
+| Start hand | 3 | hand - 1 (1-8) | `st<n>` when not 5 |
+| Draw count | 3 | draw - 1 (1-8) | `dr<n>` when not 1 |
+| Flags | 5 | casual, prerelease, nc, ns, tcgsegoc (casual is the high bit) | `casual`; `pre`/`ocgpre` in place of `toot`/`oo`; `nc`; `ns`; `tcgsegoc` |
+
+Format table: 0 `toot`, 1 `oo`, 2 `genesys`, 3 `edison`, 4 `goat`, 5 `jtp`, 6 `jtp-2007-03`, 7 `rush`. **The table is append-only**: a number is never reordered or reused, or a code made earlier opens another format. A new format takes the next free number; a schema change takes the next version.
+
+The tokens come out in this order: mode, `bo`, `lp`, `tm`, `mr`, `st`, `dr`, format, `nc`, `ns`, `tcgsegoc`, `casual`. There is no ban list field: the format token implies the list, as in a plain command, and an `lf…` token next to the code still applies.
+
+Fixtures, shared with the client's encoder tests (`roomCode.test.ts`):
+
+| Code | Tokens |
+|---|---|
+| `~2Z94E8` | `m,lp4000,tm3,edison,casual` |
+| `~2VO557` | `m,toot,tcgsegoc,casual` |
+| `~008NPV` | `toot,nc,ns,tcgsegoc,casual` |
+| `~008NU5` | `st6,pre,tcgsegoc,casual` |
+| `~4LlHUc` | `t,tm0,mr1,goat,casual` |
 
 ## Public lobby invitations
 
