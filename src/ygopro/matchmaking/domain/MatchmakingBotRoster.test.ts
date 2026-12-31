@@ -18,6 +18,13 @@ describe("MATCHMAKING_BOT_ROSTER", () => {
 		expect(MATCHMAKING_BOT_ROSTER.jtp.length).toBe(2);
 	});
 
+	it("goat roster has exactly 6 entries, each on the deck of its own name", () => {
+		expect(MATCHMAKING_BOT_ROSTER.goat.length).toBe(6);
+		for (const pair of MATCHMAKING_BOT_ROSTER.goat) {
+			expect(pair.deck).toBe(pair.name);
+		}
+	});
+
 	it("edison roster has exactly 3 entries", () => {
 		expect(MATCHMAKING_BOT_ROSTER.edison.length).toBe(3);
 	});
@@ -73,6 +80,11 @@ describe("pickBotFromRoster", () => {
 	it('pickBotFromRoster("jtp", 0) returns (Joey, JTP)', () => {
 		const pair = pickBotFromRoster("jtp", () => 0);
 		expect(pair).toEqual({ name: "Joey", deck: "JTP" });
+	});
+
+	it('pickBotFromRoster("goat", 0) returns (AdvFenn, AdvFenn)', () => {
+		const pair = pickBotFromRoster("goat", () => 0);
+		expect(pair).toEqual({ name: "AdvFenn", deck: "AdvFenn" });
 	});
 
 	it('pickBotFromRoster("jtp", 1) returns (Yugi, Yugi)', () => {

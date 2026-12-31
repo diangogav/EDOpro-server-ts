@@ -96,6 +96,22 @@ describe("createMatchmakingRoom", () => {
 		expect(room.hostInfo.rule).toBe(5);
 	});
 
+	it('uses the "gtm" token for goat MATCH rooms (goat rules + best-of-3)', () => {
+		const { room } = createMatchmakingRoom({
+			reservedUserIds: ["u-a", "u-b"],
+			format: "goat",
+			rankedOverride: true,
+			matchMode: true,
+			logger: makeLogger(),
+			emitter: new EventEmitter(),
+		});
+
+		expect(room.bestOf).toBe(3);
+		expect(room.isMatch).toBe(true);
+		expect(room.name.startsWith("gtm,")).toBe(true);
+		expect(room.hostInfo.goat_2005).toBe(1);
+	});
+
 	it('uses the "jm" token for jtp MATCH rooms (jtp rules + best-of-3)', () => {
 		const { room } = createMatchmakingRoom({
 			reservedUserIds: ["u-a", "u-b"],
@@ -480,6 +496,10 @@ describe("FORMAT_ROOM_TOKEN", () => {
 		expect(FORMAT_ROOM_TOKEN.tcg).toBe("tt");
 		expect(FORMAT_ROOM_TOKEN.jtp).toBe("jtp");
 	});
+
+	it('maps goat to the "gt" token', () => {
+		expect(FORMAT_ROOM_TOKEN.goat).toBe("gt");
+	});
 });
 
 describe("FORMAT_ROOM_TOKEN_MATCH", () => {
@@ -496,6 +516,10 @@ describe("FORMAT_ROOM_TOKEN_MATCH", () => {
 	it('maps tcg to "tmr" (tt rules + best-of-3) and jtp to "jm"', () => {
 		expect(FORMAT_ROOM_TOKEN_MATCH.tcg).toBe("tmr");
 		expect(FORMAT_ROOM_TOKEN_MATCH.jtp).toBe("jm");
+	});
+
+	it('maps goat to "gtm" (goat rules + best-of-3)', () => {
+		expect(FORMAT_ROOM_TOKEN_MATCH.goat).toBe("gtm");
 	});
 });
 

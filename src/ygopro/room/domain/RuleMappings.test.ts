@@ -305,6 +305,32 @@ describe("chronicles mapping", () => {
 	});
 });
 
+describe("gtm mapping (goat best-of-3, used by matchmaking)", () => {
+	it("maps the goat rule set to a best-of-3 match", () => {
+		const findIndex = jest
+			.spyOn(MercuryBanListMemoryRepository, "findIndexByAlias")
+			.mockReturnValue(9);
+
+		const rule = formatRuleMappings.gtm.get("gtm");
+
+		expect(rule).toEqual({
+			...formatRuleMappings.goat.get("goat"),
+			mode: GameMode.MATCH,
+			best_of: 3,
+		});
+		expect(rule).toMatchObject({ lflist: 9, goat_2005: 1 });
+		expect(findIndex).toHaveBeenCalledWith("goat");
+
+		findIndex.mockRestore();
+	});
+
+	it("validates only the exact token", () => {
+		expect(formatRuleMappings.gtm.validate("gtm")).toBe(true);
+		expect(formatRuleMappings.gtm.validate("gt")).toBe(false);
+		expect(formatRuleMappings.gtm.validate("goat")).toBe(false);
+	});
+});
+
 describe("edm mapping (edison best-of-3, used by matchmaking)", () => {
 	it("maps the edison rule set to a best-of-3 match", () => {
 		const findIndex = jest

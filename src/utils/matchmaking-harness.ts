@@ -13,7 +13,7 @@
  * Options:
  *   --host <host>          default 127.0.0.1
  *   --port <port>          default 7711 (Mercury TCP)
- *   --format <name>        tcg | jtp | edison, default tcg
+ *   --format <name>        tcg | jtp | edison | genesys | goat, default tcg
  *   --timeout <ms>         give up and exit non-zero, default 60000
  *   --bot-fallback-after-ms <ms>
  *                          accept an unrated bot match after waiting this long
@@ -54,6 +54,7 @@ const FORMAT_TO_CODE: Readonly<Record<MatchmakingFormat, number>> = Object.freez
 	jtp: 1,
 	edison: 2,
 	genesys: 3,
+	goat: 4,
 });
 
 const STATE_BY_CODE = invert(STATE_TO_CODE);

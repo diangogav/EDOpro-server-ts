@@ -25,6 +25,9 @@ export interface BotIdentity {
  * JTP roster: Joey plays JTP, Yugi plays Yugi. Both are in the server botlist
  * (config/botlist.example.json) so requestBot will find them by name.
  *
+ * Goat roster: the six rivals of the vs-AI screen, each with the deck of the
+ * same name. They are `hidden` in the botlist and reachable by explicit name.
+ *
  * Edison roster: the three archetype bots shipped for the vs-AI screen —
  * "Blackwing" ↔ EdisonBlackwing.ydk, "Lightsworn" ↔ EdisonLightsworn.ydk,
  * "Machina" ↔ EdisonMachina.ydk. They are `hidden` in the botlist (kept out of
@@ -62,6 +65,14 @@ export const MATCHMAKING_BOT_ROSTER: Record<MatchmakingFormat, readonly BotIdent
 		{ name: "Blitzclique", deck: "Blitzclique" },
 		{ name: "Time Wizard", deck: "DarkTimeWizard" },
 		{ name: "Labrynth Gen", deck: "LabrynthGenesys" },
+	],
+	goat: [
+		{ name: "AdvFenn", deck: "AdvFenn" },
+		{ name: "AdvPina", deck: "AdvPina" },
+		{ name: "AdvCarbon", deck: "AdvCarbon" },
+		{ name: "AdvNox", deck: "AdvNox" },
+		{ name: "AdvSierpe", deck: "AdvSierpe" },
+		{ name: "AdvPrimero", deck: "AdvPrimero" },
 	],
 };
 

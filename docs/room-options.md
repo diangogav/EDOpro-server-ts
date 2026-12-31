@@ -21,7 +21,7 @@ resolve to no banlist. `LF` and `NF` are mutually exclusive in the client.
 Default-equivalent values may omit their redundant tokens. Every command still
 fits the hard 20-unit field; clients must reject overlong combinations and never
 truncate a room name, remove a requested option, or silently change the rules.
-HTTP ranked matchmaking remains the dedicated two-player tcg/jtp/edison queue;
+HTTP ranked matchmaking remains the dedicated two-player tcg/jtp/edison/genesys/goat queue;
 Tag and custom casual options use the socket room pairing/named-room path.
 
 The `speed` token is the exception to all of the above: it asks for a Speed
