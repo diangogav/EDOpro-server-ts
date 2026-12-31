@@ -102,6 +102,30 @@ describe("parseReservation", () => {
 		});
 	});
 
+	it("keeps the lobby open until a deadline when the issuer asks for it", () => {
+		const options = parse({
+			options: { lobby: "open_until_deadline", lobbyDeadlineAt: "2027-01-07T00:07:00.000Z" },
+		})?.options;
+
+		expect(options?.lobby).toBe("open_until_deadline");
+		expect(options?.lobbyDeadlineAt).toBe(Date.parse("2027-01-07T00:07:00.000Z"));
+	});
+
+	it("reads an open lobby with no deadline, and ignores a deadline on a lobby that closes when empty", () => {
+		expect(parse({ options: { lobby: "open_until_deadline" } })?.options).toMatchObject({
+			lobby: "open_until_deadline",
+		});
+		expect(
+			parse({ options: { lobby: "open_until_deadline" } })?.options.lobbyDeadlineAt,
+		).toBeUndefined();
+
+		const closing = parse({
+			options: { lobby: "close_when_empty", lobbyDeadlineAt: "2027-01-07T00:07:00.000Z" },
+		})?.options;
+		expect(closing?.lobby).toBeUndefined();
+		expect(closing?.lobbyDeadlineAt).toBeUndefined();
+	});
+
 	it("reads the seconds each player has per turn", () => {
 		expect(parse({ options: { turnTimeSeconds: 90 } })?.options.turnTimeSeconds).toBe(90);
 	});
@@ -120,6 +144,15 @@ describe("parseReservation", () => {
 		["an unknown mode", { mode: "tag" }],
 		["an unknown deck lock", { options: { deckLock: "loose" } }],
 		["a non-positive lobby timeout", { options: { lobbyTimeoutSeconds: 0 } }],
+		["an unknown lobby policy", { options: { lobby: "forever" } }],
+		[
+			"an open lobby whose deadline is not an instant",
+			{ options: { lobby: "open_until_deadline", lobbyDeadlineAt: "soon" } },
+		],
+		[
+			"an open lobby whose deadline is not a string",
+			{ options: { lobby: "open_until_deadline", lobbyDeadlineAt: 1798675200000 } },
+		],
 		[
 			"two participants on one seat",
 			{

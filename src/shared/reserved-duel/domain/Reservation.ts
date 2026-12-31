@@ -30,12 +30,26 @@ export type WindbotParticipant = {
 
 export type ReservationParticipant = UserParticipant | WindbotParticipant;
 
+/**
+ * What an emptied lobby does. `close_when_empty`: the room ends when its last
+ * human leaves. `open_until_deadline`: the room waits for its deadline whoever
+ * enters or leaves, and a seat may come back in.
+ */
+export type LobbyPolicy = "close_when_empty" | "open_until_deadline";
+
 export type ReservationOptions = {
 	readonly spectators: boolean;
 	readonly listed: boolean;
 	readonly reconnect: boolean;
 	readonly deckLock: DeckLockKind;
 	readonly lobbyTimeoutSeconds: number;
+	/** Unset reads as `close_when_empty`. */
+	readonly lobby?: LobbyPolicy;
+	/**
+	 * When an `open_until_deadline` lobby is decided, as epoch milliseconds.
+	 * Unset: the lobby timeout after the room opens.
+	 */
+	readonly lobbyDeadlineAt?: number;
 	/** Seconds each player has per turn; the room's default applies when unset. */
 	readonly turnTimeSeconds?: number;
 };
@@ -154,6 +168,14 @@ function parseOptions(value: unknown): ReservationOptions | null {
 	if (turnTime !== undefined && turnTime !== null && !isTurnTime(turnTime)) {
 		return null;
 	}
+	const lobby = options.lobby ?? "close_when_empty";
+	if (lobby !== "close_when_empty" && lobby !== "open_until_deadline") {
+		return null;
+	}
+	const deadline = parseLobbyDeadline(lobby, options.lobbyDeadlineAt);
+	if (deadline === null) {
+		return null;
+	}
 
 	return {
 		spectators: options.spectators === true,
@@ -161,8 +183,27 @@ function parseOptions(value: unknown): ReservationOptions | null {
 		reconnect: options.reconnect === true,
 		deckLock,
 		lobbyTimeoutSeconds: timeout,
+		...(lobby === "open_until_deadline" ? { lobby } : {}),
+		...(deadline === undefined ? {} : { lobbyDeadlineAt: deadline }),
 		...(typeof turnTime === "number" ? { turnTimeSeconds: turnTime } : {}),
 	};
+}
+
+/**
+ * The deadline of an open lobby: an ISO instant. Undefined when none is given
+ * or the lobby closes when empty (the value is then ignored); null when it is
+ * given and cannot be read.
+ */
+function parseLobbyDeadline(lobby: LobbyPolicy, value: unknown): number | undefined | null {
+	if (lobby !== "open_until_deadline" || value === undefined || value === null) {
+		return undefined;
+	}
+	if (typeof value !== "string") {
+		return null;
+	}
+	const at = Date.parse(value);
+
+	return Number.isNaN(at) ? null : at;
 }
 
 function isTurnTime(value: unknown): value is number {

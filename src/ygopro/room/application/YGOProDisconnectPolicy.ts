@@ -23,6 +23,12 @@ export class YGOProDisconnectPolicy implements RoomDisconnectPolicy {
 			return;
 		}
 
+		if (this.keepsLobbyOpen(room)) {
+			this.leaveOpenLobby(room, socket);
+
+			return;
+		}
+
 		if (room.reservedDuel && this.closeReservedDuel(room, socket)) {
 			return;
 		}
@@ -98,6 +104,34 @@ export class YGOProDisconnectPolicy implements RoomDisconnectPolicy {
 		}
 
 		return false;
+	}
+
+	/**
+	 * A reservation may keep its lobby open until a deadline: nobody leaving it
+	 * ends the room before the first duel starts, and a seat may come back in.
+	 * The lobby's deadline decides the room.
+	 */
+	private keepsLobbyOpen(room: YGOProRoom): boolean {
+		const session = room.reservedDuel;
+
+		return (
+			session !== undefined &&
+			session.keepsLobbyOpen &&
+			!session.hasStarted &&
+			room.duelState === DuelState.WAITING
+		);
+	}
+
+	private leaveOpenLobby(room: YGOProRoom, socket: ISocket): void {
+		const player = room.players.find((client) => client.socket.id === socket.id);
+		if (!(player instanceof YGOProClient)) {
+			this.removeSpectator(room, socket);
+
+			return;
+		}
+
+		room.playerLeave(player);
+		player.destroy();
 	}
 
 	private isPlayer(room: YGOProRoom, socket: ISocket): boolean {

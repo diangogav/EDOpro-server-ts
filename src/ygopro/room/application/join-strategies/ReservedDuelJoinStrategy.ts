@@ -222,10 +222,10 @@ export class ReservedDuelJoinStrategy implements JoinStrategy {
 		}
 
 		// A seat is taken once. Coming back to one already taken is only a thing
-		// in rooms that allow reconnecting; the room's own gates then stop a
-		// second live connection for the same user.
+		// in rooms that allow reconnecting or keep their lobby open; the room's
+		// own gates then stop a second live connection for the same user.
 		const claimed = await services.repository.claimSeat(reservation.id, seat);
-		if (!claimed && !session.allowsReconnect) {
+		if (!claimed && !session.allowsReconnect && !session.keepsLobbyOpen) {
 			throw new Error("reserved duel join refused: seat already taken");
 		}
 
