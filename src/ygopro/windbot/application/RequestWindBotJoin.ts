@@ -32,13 +32,13 @@ export class RequestWindBotJoin {
 		const bot: WindbotData = deckOverride
 			? { ...resolved, deck: deckOverride, deckcode: undefined }
 			: resolved;
-		const token = this.tokenStore.register(roomId, bot.name, deck, seat);
+		const token = this.tokenStore.register(roomId, bot.id, deck, seat);
 		return { token, bot };
 	}
 
 	private _resolveBot(botNameOrNull: string | null, pool?: string): WindbotData {
 		if (botNameOrNull !== null) {
-			const bot = this.repo.findByName(botNameOrNull);
+			const bot = this.repo.findById(botNameOrNull);
 			if (bot === null) {
 				throw new WindbotNotFoundError(botNameOrNull);
 			}

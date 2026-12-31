@@ -1,5 +1,5 @@
 /**
- * Verifies that when a roster pair is passed to RequestWindBotJoin.execute()
+ * Verifies that when a bot is requested through RequestWindBotJoin.execute()
  * with deckOverride set to pair.deck:
  *   - the resulting WindbotData uses pair.deck
  *   - deckcode is absent/cleared (windbot honors deckcode over deck; clearing it
@@ -13,12 +13,11 @@ import { WindbotBotlistRepository } from "@ygopro/windbot/domain/WindbotBotlistR
 import { WindbotData } from "@ygopro/windbot/domain/WindbotData";
 import { WindbotTokenStore } from "@ygopro/windbot/domain/WindbotTokenStore";
 
-import { pickBotFromRoster } from "./MatchmakingBotRoster";
-
 function makeRepo(bot: WindbotData): WindbotBotlistRepository {
 	return {
 		findAll: jest.fn().mockReturnValue([bot]),
-		findByName: jest.fn().mockReturnValue(bot),
+		queueBots: jest.fn().mockReturnValue([]),
+		findById: jest.fn().mockReturnValue(bot),
 		pickRandom: jest.fn().mockReturnValue(bot),
 	};
 }
@@ -27,11 +26,16 @@ function makeTokenStore(): WindbotTokenStore {
 	return WindbotTokenStore.createForTests();
 }
 
-describe("deckOverride boundary — roster pair clears deckcode in RequestWindBotJoin", () => {
+describe("deckOverride boundary — a deck override clears deckcode in RequestWindBotJoin", () => {
 	it("deckOverride set to pair.deck clears deckcode (TCG pair)", () => {
-		const pair = pickBotFromRoster("tcg", () => 0); // Salamangreat
+		const pair = { name: "Salamangreat", deck: "Salamangreat" };
 		// Simulate a source bot that has a deckcode field (e.g. from botlist.json)
-		const sourceBot: WindbotData = { name: pair.name, deck: pair.deck, deckcode: "some-code-123" };
+		const sourceBot: WindbotData = {
+			id: pair.name,
+			name: pair.name,
+			deck: pair.deck,
+			deckcode: "some-code-123",
+		};
 
 		const repo = makeRepo(sourceBot);
 		const tokenStore = makeTokenStore();
@@ -46,8 +50,13 @@ describe("deckOverride boundary — roster pair clears deckcode in RequestWindBo
 	});
 
 	it("deckOverride set to pair.deck clears deckcode (JTP pair — Joey)", () => {
-		const pair = pickBotFromRoster("jtp", () => 0); // Joey
-		const sourceBot: WindbotData = { name: pair.name, deck: pair.deck, deckcode: "jtp-code" };
+		const pair = { name: "Joey", deck: "JTP" };
+		const sourceBot: WindbotData = {
+			id: pair.name,
+			name: pair.name,
+			deck: pair.deck,
+			deckcode: "jtp-code",
+		};
 
 		const repo = makeRepo(sourceBot);
 		const tokenStore = makeTokenStore();
@@ -61,7 +70,12 @@ describe("deckOverride boundary — roster pair clears deckcode in RequestWindBo
 	});
 
 	it("without deckOverride, deckcode is preserved (control case)", () => {
-		const sourceBot: WindbotData = { name: "Joey", deck: "JTP", deckcode: "original-code" };
+		const sourceBot: WindbotData = {
+			id: "Joey",
+			name: "Joey",
+			deck: "JTP",
+			deckcode: "original-code",
+		};
 
 		const repo = makeRepo(sourceBot);
 		const tokenStore = makeTokenStore();

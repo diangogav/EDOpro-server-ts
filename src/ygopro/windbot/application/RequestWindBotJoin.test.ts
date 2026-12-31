@@ -6,6 +6,7 @@ import { WindbotNotFoundError } from "../domain/WindbotErrors";
 import { WindbotsExhaustedError } from "../domain/WindbotErrors";
 
 const makeBot = (overrides: Partial<WindbotData> = {}): WindbotData => ({
+	id: "Anna",
 	name: "Anna",
 	deck: "Anna.ydk",
 	...overrides,
@@ -13,7 +14,8 @@ const makeBot = (overrides: Partial<WindbotData> = {}): WindbotData => ({
 
 const makeRepo = (overrides: Partial<WindbotBotlistRepository> = {}): WindbotBotlistRepository => ({
 	findAll: jest.fn().mockReturnValue([]),
-	findByName: jest.fn().mockReturnValue(null),
+	queueBots: jest.fn().mockReturnValue([]),
+	findById: jest.fn().mockReturnValue(null),
 	pickRandom: jest.fn().mockReturnValue(null),
 	...overrides,
 });
@@ -28,7 +30,7 @@ describe("RequestWindBotJoin", () => {
 	describe("named bot lookup", () => {
 		it("returns { token, bot } when repo finds the bot by name", () => {
 			const bot = makeBot();
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			const result = useCase.execute(42, "Anna");
@@ -38,7 +40,7 @@ describe("RequestWindBotJoin", () => {
 		});
 
 		it("throws WindbotNotFoundError when named bot is not in the list", () => {
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(null) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(null) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			expect(() => useCase.execute(1, "Unknown")).toThrow(WindbotNotFoundError);
@@ -46,7 +48,7 @@ describe("RequestWindBotJoin", () => {
 
 		it("registers the token with the correct roomId", () => {
 			const bot = makeBot();
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			const { token } = useCase.execute(99, "Anna");
@@ -57,7 +59,7 @@ describe("RequestWindBotJoin", () => {
 
 		it("registers token with bot.deck when no deckOverride provided", () => {
 			const bot = makeBot({ deck: "Anna.ydk" });
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			const { token } = useCase.execute(1, "Anna");
@@ -68,7 +70,7 @@ describe("RequestWindBotJoin", () => {
 
 		it("registers token with deckOverride when provided", () => {
 			const bot = makeBot({ deck: "Anna.ydk" });
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			const { token } = useCase.execute(1, "Anna", "CustomDeck.ydk");
@@ -83,7 +85,7 @@ describe("RequestWindBotJoin", () => {
 			// (otherwise the bot plays its original, possibly non-TCG deck → deck-check
 			// ejection). See RequestWindBotJoin W1 fix.
 			const bot = makeBot({ deck: "Anna.ydk", deckcode: "SomeBase64OriginalDeck" });
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			const result = useCase.execute(1, "Anna", "CustomDeck.ydk");
@@ -95,7 +97,7 @@ describe("RequestWindBotJoin", () => {
 		it("preserves deckcode when no override is provided", () => {
 			// The no-override path must NOT mutate the source bot's deckcode.
 			const bot = makeBot({ deck: "Anna.ydk", deckcode: "SomeBase64OriginalDeck" });
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			const result = useCase.execute(1, "Anna");
@@ -106,7 +108,7 @@ describe("RequestWindBotJoin", () => {
 
 	describe("random bot selection", () => {
 		it("returns { token, bot } from pickRandom when botName is null", () => {
-			const bot = makeBot({ name: "Gear", deck: "Gear.ydk" });
+			const bot = makeBot({ id: "Gear", name: "Gear", deck: "Gear.ydk" });
 			const repo = makeRepo({ pickRandom: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
@@ -124,7 +126,7 @@ describe("RequestWindBotJoin", () => {
 		});
 
 		it("registers token with bot.deck when no deckOverride and using random selection", () => {
-			const bot = makeBot({ name: "Gear", deck: "Gear.ydk" });
+			const bot = makeBot({ id: "Gear", name: "Gear", deck: "Gear.ydk" });
 			const repo = makeRepo({ pickRandom: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
@@ -135,7 +137,7 @@ describe("RequestWindBotJoin", () => {
 		});
 
 		it("forwards the pool to repo.pickRandom when provided", () => {
-			const bot = makeBot({ name: "Gear", deck: "Gear.ydk" });
+			const bot = makeBot({ id: "Gear", name: "Gear", deck: "Gear.ydk" });
 			const repo = makeRepo({ pickRandom: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
@@ -145,7 +147,7 @@ describe("RequestWindBotJoin", () => {
 		});
 
 		it("calls repo.pickRandom with undefined when no pool is provided (generic pool)", () => {
-			const bot = makeBot({ name: "Gear", deck: "Gear.ydk" });
+			const bot = makeBot({ id: "Gear", name: "Gear", deck: "Gear.ydk" });
 			const repo = makeRepo({ pickRandom: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
@@ -156,7 +158,7 @@ describe("RequestWindBotJoin", () => {
 
 		it("does not consult the pool when a bot name is given (named lookup takes priority)", () => {
 			const bot = makeBot();
-			const repo = makeRepo({ findByName: jest.fn().mockReturnValue(bot) });
+			const repo = makeRepo({ findById: jest.fn().mockReturnValue(bot) });
 			const useCase = new RequestWindBotJoin(repo, tokenStore);
 
 			useCase.execute(1, "Anna", undefined, "edison");

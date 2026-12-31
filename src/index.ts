@@ -83,10 +83,10 @@ async function start(): Promise<void> {
 	// config.windbot is validated for fail-fast at module load (src/config/index.ts).
 	// Bootstrapped BEFORE any server/socket initialization below: it has no
 	// dependency on them (only on config + the mercury port number), so a bad
-	// botlist (see FileBotlistRepository's boot-time validation) aborts boot
+	// bot catalog (see CatalogBotlistRepository's boot-time validation) aborts boot
 	// pre-listen instead of crashing the process with sockets already open.
 	const windbotModule = config.windbot.enabled
-		? bootstrapWindbot(config.windbot, config.servers.mercury.port)
+		? bootstrapWindbot(config.windbot, config.servers.mercury.port, config.resources.dir)
 		: undefined;
 	// The YGOPro flow reaches EDOPro rooms through these ports only.
 	useEdoproBanLists(new EdoproBanListsByHash());

@@ -109,6 +109,12 @@
 			"file": "edopro/prerelease-ids.json"
 		},
 		{
+			"comment": "Catalog of the duel bots, read once when the server starts",
+			"target": "windbot/catalog.json",
+			"from": "evolution-assets",
+			"file": "bots/catalog.json"
+		},
+		{
 			"comment": "EDOPro card scripts",
 			"target": "edopro/scripts",
 			"from": "edopro-scripts"

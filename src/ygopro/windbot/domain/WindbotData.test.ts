@@ -3,6 +3,7 @@ import { WindbotData } from "./WindbotData";
 describe("WindbotData", () => {
 	it("accepts a minimal valid bot (name + deck only)", () => {
 		const bot: WindbotData = {
+			id: "Anna",
 			name: "Anna",
 			deck: "Anna.ydk",
 		};
@@ -12,6 +13,7 @@ describe("WindbotData", () => {
 
 	it("accepts all optional fields", () => {
 		const bot: WindbotData = {
+			id: "Gear",
 			name: "Gear",
 			deck: "Gear.ydk",
 			dialog: "gear_dialog",
@@ -24,7 +26,7 @@ describe("WindbotData", () => {
 	});
 
 	it("optional fields are absent when not provided (no undefined bleed)", () => {
-		const bot: WindbotData = { name: "Anna", deck: "Anna.ydk" };
+		const bot: WindbotData = { id: "Anna", name: "Anna", deck: "Anna.ydk" };
 		expect(bot.hidden).toBeUndefined();
 		expect(bot.dialog).toBeUndefined();
 		expect(bot.deckcode).toBeUndefined();

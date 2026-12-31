@@ -18,8 +18,8 @@ import {
 	MatchmakingQueue,
 	MatchmakingQueueDeps,
 } from "@ygopro/matchmaking/application/MatchmakingQueue";
-import { MATCHMAKING_BOT_ROSTER } from "@ygopro/matchmaking/domain/MatchmakingBotRoster";
 import { MatchmakingFormat } from "@ygopro/matchmaking/domain/QueueEntry";
+import { FinalizeYGOProRoom } from "@ygopro/room/application/FinalizeYGOProRoom";
 import YGOProRoomList from "@ygopro/room/infrastructure/YGOProRoomList";
 import { WindbotModule } from "@ygopro/windbot/application/WindbotModule";
 
@@ -46,7 +46,7 @@ function fakeLogger(): Logger {
 	return logger;
 }
 
-describe("bootstrapMatchmaking — spawnBot roster identity-pair wiring", () => {
+describe("bootstrapMatchmaking — spawnBot", () => {
 	afterEach(() => {
 		jest.restoreAllMocks();
 	});
@@ -68,13 +68,14 @@ describe("bootstrapMatchmaking — spawnBot roster identity-pair wiring", () => 
 		return captured.spawnBot;
 	}
 
-	it("requests a TCG bot with explicit name and deckOverride from the TCG roster", () => {
-		const requestBot = jest
-			.fn()
-			.mockResolvedValue({ bot: { name: "Salamangreat", deck: "Salamangreat" } });
+	it("requests the queue bot the catalog gives for the format, by its id", () => {
+		const queueBot = { id: "AdvFenn", name: "Water Beatdown", deck: "AdvFenn" };
+		const pickQueueBot = jest.fn().mockReturnValue(queueBot);
+		const requestBot = jest.fn().mockResolvedValue({ bot: queueBot });
 		jest.spyOn(WindbotModule, "isInitialized").mockReturnValue(true);
 		jest.spyOn(WindbotModule, "getInstance").mockReturnValue({
 			isEnabled: () => true,
+			pickQueueBot,
 			requestBot,
 		} as unknown as WindbotModule);
 		jest
@@ -84,52 +85,35 @@ describe("bootstrapMatchmaking — spawnBot roster identity-pair wiring", () => 
 			>);
 
 		const spawnBot = captureSpawnBot();
-		spawnBot(123, "tcg");
+		spawnBot(123, "goat");
 
+		expect(pickQueueBot).toHaveBeenCalledWith("goat");
 		expect(requestBot).toHaveBeenCalledTimes(1);
-		const [roomId, botName, isFinalizing, deckOverride] = requestBot.mock.calls[0];
+		const [roomId, botId, isFinalizing, deckOverride] = requestBot.mock.calls[0];
 		expect(roomId).toBe(123);
-		// Explicit name from the roster (not null)
-		expect(typeof botName).toBe("string");
-		expect(botName.length).toBeGreaterThan(0);
+		expect(botId).toBe("AdvFenn");
 		expect(typeof isFinalizing).toBe("function");
-		// deckOverride must be from the TCG roster
-		const tcgDecks = MATCHMAKING_BOT_ROSTER.tcg.map((p) => p.deck);
-		expect(tcgDecks).toContain(deckOverride);
-		// name and deck must come from the SAME pair
-		const pair = MATCHMAKING_BOT_ROSTER.tcg.find((p) => p.name === botName);
-		expect(pair).toBeDefined();
-		expect(pair?.deck).toBe(deckOverride);
+		expect(deckOverride).toBeUndefined();
 	});
 
-	it("requests a JTP bot with explicit name and deckOverride from the JTP roster", () => {
-		const requestBot = jest.fn().mockResolvedValue({ bot: { name: "Joey", deck: "JTP" } });
+	it("closes the room and requests no bot when the format has no queue bot", () => {
+		const requestBot = jest.fn();
+		const room = { finalizing: false };
 		jest.spyOn(WindbotModule, "isInitialized").mockReturnValue(true);
 		jest.spyOn(WindbotModule, "getInstance").mockReturnValue({
 			isEnabled: () => true,
+			pickQueueBot: jest.fn().mockReturnValue(null),
 			requestBot,
 		} as unknown as WindbotModule);
 		jest
 			.spyOn(YGOProRoomList, "findById")
-			.mockReturnValue({ finalizing: false } as unknown as ReturnType<
-				typeof YGOProRoomList.findById
-			>);
+			.mockReturnValue(room as unknown as ReturnType<typeof YGOProRoomList.findById>);
 
 		const spawnBot = captureSpawnBot();
 		spawnBot(456, "jtp");
 
-		expect(requestBot).toHaveBeenCalledTimes(1);
-		const [roomId, botName, isFinalizing, deckOverride] = requestBot.mock.calls[0];
-		expect(roomId).toBe(456);
-		expect(typeof botName).toBe("string");
-		expect(typeof isFinalizing).toBe("function");
-		// deckOverride must be from the JTP roster
-		const jtpDecks = MATCHMAKING_BOT_ROSTER.jtp.map((p) => p.deck);
-		expect(jtpDecks).toContain(deckOverride);
-		// name and deck must come from the SAME pair
-		const pair = MATCHMAKING_BOT_ROSTER.jtp.find((p) => p.name === botName);
-		expect(pair).toBeDefined();
-		expect(pair?.deck).toBe(deckOverride);
+		expect(requestBot).not.toHaveBeenCalled();
+		expect(FinalizeYGOProRoom.run).toHaveBeenCalledWith(room);
 	});
 
 	it("is a no-op when windbot is not initialized", () => {
