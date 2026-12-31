@@ -74,7 +74,7 @@ order and later tokens overwrite the same fields. A single token matching more
 than one mapping within that tier throws; multiple distinct tokens are allowed:
 
 1. **`ruleMappings`** (mode): `m`/`match`, `t`/`tag`.
-2. **`formatRuleMappings`** (format presets): `goat`/`gt`, `chronicles`, `edison`/`ed`, `tengu`,
+2. **`formatRuleMappings`** (format presets): `goat`/`gt`/`gtm`, `chronicles`, `edison`/`ed`, `tengu`,
    `md`, `jtp`, `jtp-2007-03`, `jm` (the JTP family plays master rule 1),
    `genesys`/`g`/`g<N>`/`genesys<N>`, `rush`, `rushpre`, `world`,
    `pre`, `ocg`, `tcgpre`, `ocgpre`, `tcgart`, `ocgart`.
@@ -102,6 +102,8 @@ Notes worth knowing:
   (`lflist/goat.lflist.conf`); its pre-errata copies live in the shared
   pre-errata overlay, and their card scripts are provided by the deployment's
   private manifest override under `formats/goat/script`.
+- **`gtm`** (format tier) → `goat` plus `mode: MATCH, best_of: 3`: the best-of-3 token the
+  ranked queue uses for two human players.
 - **`chronicles`** (format tier) → the `goat` preset with `lflist: alias("chronicles")`:
   the Goat whitelist with nine of its forbidden cards at one copy
   (`lflist/chronicles.lflist.conf` in evolution-assets).

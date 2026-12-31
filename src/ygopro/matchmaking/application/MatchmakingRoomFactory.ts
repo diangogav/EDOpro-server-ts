@@ -36,19 +36,21 @@ export const FORMAT_ROOM_TOKEN: Record<MatchmakingFormat, string> = {
 	jtp: "jtp",
 	edison: "ed",
 	genesys: "g",
+	goat: "gt",
 };
 
 /**
  * Per-format MATCH (best-of-3) token, used for human pairs. Same banlist/rule
  * set as FORMAT_ROOM_TOKEN plus mode=MATCH + best_of=3 (RuleMappings: "tmr",
- * "jm", "edm", "gm"). "tmr" and "edm" (3) sit at the 19-char wire ceiling like "jtp";
- * "jm" and "gm" (2) have one char of slack.
+ * "jm", "edm", "gm", "gtm"). "tmr", "edm" and "gtm" (3) sit at the 19-char wire ceiling
+ * like "jtp"; "jm" and "gm" (2) have one char of slack.
  */
 export const FORMAT_ROOM_TOKEN_MATCH: Record<MatchmakingFormat, string> = {
 	tcg: "tmr",
 	jtp: "jm",
 	edison: "edm",
 	genesys: "gm",
+	goat: "gtm",
 };
 
 export interface CreateMatchmakingRoomInput {

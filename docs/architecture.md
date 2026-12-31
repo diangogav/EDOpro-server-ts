@@ -255,7 +255,7 @@ with the same text: YGOPro through the admission reason
 `ranked-requires-verified-account`, EDOPro on join and on room creation.
 
 Lobby screens can read the live demand without joining: `GET /api/matchmaking/depth`
-returns `{ "formats": { "tcg": 3, "jtp": 0, "edison": 1 } }`, the number of
+returns `{ "formats": { "tcg": 3, "jtp": 0, "edison": 1, "genesys": 0, "goat": 2 } }`, the number of
 players queued per format right now (counts only, no identities). It has its own
 rate-limit bucket (`queue-depth`, 30/min per IP) and `Cache-Control: public, max-age=5`.
 

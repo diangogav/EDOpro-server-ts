@@ -510,6 +510,18 @@ export const formatRuleMappings: RuleMappings = {
 			return value === "gt";
 		},
 	},
+	// "gtm" is "goat" + best-of-3 match: the matchmaking MATCH token for the goat
+	// queue, kept to 3 chars for the utf16[20] wire field (see MatchmakingRoomFactory).
+	gtm: {
+		get: () => ({
+			...goatRuleSet(),
+			mode: GameMode.MATCH,
+			best_of: 3,
+		}),
+		validate: (value) => {
+			return value === "gtm";
+		},
+	},
 	chronicles: {
 		get: chroniclesRuleSet,
 		validate: (value) => {

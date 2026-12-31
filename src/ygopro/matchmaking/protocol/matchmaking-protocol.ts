@@ -76,6 +76,7 @@ const FORMAT_BY_CODE: Readonly<Partial<Record<number, MatchmakingFormat>>> = Obj
 	1: "jtp",
 	2: "edison",
 	3: "genesys",
+	4: "goat",
 });
 const MODE_BY_CODE: Readonly<Partial<Record<number, MatchmakingMode>>> = Object.freeze({
 	0: "ranked",

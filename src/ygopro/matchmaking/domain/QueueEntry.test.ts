@@ -7,8 +7,8 @@ import {
 } from "./QueueEntry";
 
 describe("MATCHMAKING_FORMATS", () => {
-	it('is exactly ["tcg","jtp","edison","genesys"] as a const array', () => {
-		expect(MATCHMAKING_FORMATS).toEqual(["tcg", "jtp", "edison", "genesys"]);
+	it('is exactly ["tcg","jtp","edison","genesys","goat"] as a const array', () => {
+		expect(MATCHMAKING_FORMATS).toEqual(["tcg", "jtp", "edison", "genesys", "goat"]);
 	});
 
 	it("contains only non-empty, unique format strings", () => {

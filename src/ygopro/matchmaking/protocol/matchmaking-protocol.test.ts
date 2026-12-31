@@ -137,6 +137,10 @@ describe("parseCtosEnter", () => {
 			ok: true,
 			value: { format: "genesys", mode: "ranked", clientVersion: 0 },
 		});
+		expect(parseCtosEnter(enterBody(4, 0))).toEqual({
+			ok: true,
+			value: { format: "goat", mode: "ranked", clientVersion: 0 },
+		});
 	});
 });
 
