@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.21.0](https://github.com/diangogav/EDOpro-server-ts/compare/v2.20.0...v2.21.0) (2026-12-31)
+
+
+### ✨ Features
+
+* **matchmaking:** add the goat ranked queue ([#550](https://github.com/diangogav/EDOpro-server-ts/issues/550)) ([346a53f](https://github.com/diangogav/EDOpro-server-ts/commit/346a53fceb88a4bf2373d2ee978541111060f7c4))
+* **reserved-duels:** keep a lobby open until a deadline ([#548](https://github.com/diangogav/EDOpro-server-ts/issues/548)) ([8478886](https://github.com/diangogav/EDOpro-server-ts/commit/847888631bd86769c9c5294cc7ef3623cd7735c2))
+
 ## [2.20.0](https://github.com/diangogav/EDOpro-server-ts/compare/v2.19.0...v2.20.0) (2026-12-28)
 
 
