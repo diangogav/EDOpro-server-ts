@@ -3,6 +3,7 @@ import { WindbotData } from "../domain/WindbotData";
 import { WindbotUnreachableError } from "../domain/WindbotErrors";
 
 const makeBot = (overrides: Partial<WindbotData> = {}): WindbotData => ({
+	id: "Anna",
 	name: "Anna",
 	deck: "Anna.ydk",
 	...overrides,
@@ -101,7 +102,7 @@ describe("HttpWindBotProvider", () => {
 			fetchMock.mockResolvedValueOnce(makeOkResponse());
 
 			const config = makeConfig({ myIp: "192.168.1.1", serverPort: 8800, version: 0x1362 });
-			const bot = makeBot({ name: "Gear", deck: "Gear.ydk" });
+			const bot = makeBot({ id: "Gear", name: "Gear", deck: "Gear.ydk" });
 			const provider = new HttpWindBotProvider(config);
 			await provider.requestJoin({ token: "abc123def456", bot, isFinalizing: notFinalizing });
 

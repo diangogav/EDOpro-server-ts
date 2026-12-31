@@ -17,7 +17,7 @@ describe("parseWindbotConfig", () => {
 			expect(config.enabled).toBe(false);
 		});
 
-		it("does not throw when endpoint and botlist are missing and ENABLE_WINDBOT is false", () => {
+		it("does not throw when the endpoint is missing and ENABLE_WINDBOT is false", () => {
 			expect(() => parseWindbotConfig({ ENABLE_WINDBOT: "false" })).not.toThrow();
 		});
 	});
@@ -28,14 +28,12 @@ describe("parseWindbotConfig", () => {
 				ENABLE_WINDBOT: "true",
 				WINDBOT_ENDPOINT: "http://windbot:7790",
 				WINDBOT_MY_IP: "windbot",
-				WINDBOT_BOTLIST: "/data/botlist.json",
 			};
 
 			const config = parseWindbotConfig(env) as WindbotConfigEnabled;
 			expect(config.enabled).toBe(true);
 			expect(config.endpoint).toBe("http://windbot:7790");
 			expect(config.myIp).toBe("windbot");
-			expect(config.botlistPath).toBe("/data/botlist.json");
 		});
 
 		it("coerces '1' to true", () => {
@@ -43,7 +41,6 @@ describe("parseWindbotConfig", () => {
 				ENABLE_WINDBOT: "1",
 				WINDBOT_ENDPOINT: "http://windbot:7790",
 				WINDBOT_MY_IP: "windbot",
-				WINDBOT_BOTLIST: "/data/botlist.json",
 			};
 			const config = parseWindbotConfig(env);
 			expect(config.enabled).toBe(true);
@@ -53,16 +50,6 @@ describe("parseWindbotConfig", () => {
 			const env = {
 				ENABLE_WINDBOT: "true",
 				WINDBOT_MY_IP: "windbot",
-				WINDBOT_BOTLIST: "/data/botlist.json",
-			};
-			expect(() => parseWindbotConfig(env)).toThrow();
-		});
-
-		it("throws when WINDBOT_BOTLIST is missing", () => {
-			const env = {
-				ENABLE_WINDBOT: "true",
-				WINDBOT_ENDPOINT: "http://windbot:7790",
-				WINDBOT_MY_IP: "windbot",
 			};
 			expect(() => parseWindbotConfig(env)).toThrow();
 		});
@@ -71,7 +58,6 @@ describe("parseWindbotConfig", () => {
 			const env = {
 				ENABLE_WINDBOT: "true",
 				WINDBOT_ENDPOINT: "http://windbot:7790",
-				WINDBOT_BOTLIST: "/data/botlist.json",
 			};
 			const config = parseWindbotConfig(env) as WindbotConfigEnabled;
 			expect(config.enabled).toBe(true);
@@ -83,7 +69,6 @@ describe("parseWindbotConfig", () => {
 				ENABLE_WINDBOT: "true",
 				WINDBOT_ENDPOINT: "http://windbot:7790",
 				WINDBOT_MY_IP: "192.168.1.100",
-				WINDBOT_BOTLIST: "/data/botlist.json",
 			};
 			const config = parseWindbotConfig(env) as WindbotConfigEnabled;
 			expect(config.myIp).toBe("192.168.1.100");
@@ -92,17 +77,8 @@ describe("parseWindbotConfig", () => {
 		it("throws a clear error message when endpoint is missing", () => {
 			const env = {
 				ENABLE_WINDBOT: "true",
-				WINDBOT_BOTLIST: "/data/botlist.json",
 			};
 			expect(() => parseWindbotConfig(env)).toThrow(/WINDBOT_ENDPOINT/i);
-		});
-
-		it("throws a clear error message when botlist is missing", () => {
-			const env = {
-				ENABLE_WINDBOT: "true",
-				WINDBOT_ENDPOINT: "http://windbot:7790",
-			};
-			expect(() => parseWindbotConfig(env)).toThrow(/WINDBOT_BOTLIST/i);
 		});
 	});
 });

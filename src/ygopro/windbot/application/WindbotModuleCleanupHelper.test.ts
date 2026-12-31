@@ -24,7 +24,8 @@ import { WindbotTokenStore } from "../domain/WindbotTokenStore";
 
 const makeRepo = () => ({
 	findAll: jest.fn().mockReturnValue([]),
-	findByName: jest.fn().mockReturnValue(undefined),
+	queueBots: jest.fn().mockReturnValue([]),
+	findById: jest.fn().mockReturnValue(undefined),
 	pickRandom: jest.fn().mockReturnValue(undefined),
 });
 

@@ -53,9 +53,10 @@ const makeMessageRepository = () => ({
 });
 
 const makeRepo = () => ({
-	findAll: jest.fn().mockReturnValue([{ name: "Anna", deck: "Anna.ydk" }]),
-	findByName: jest.fn().mockReturnValue({ name: "Anna", deck: "Anna.ydk" }),
-	pickRandom: jest.fn().mockReturnValue({ name: "Anna", deck: "Anna.ydk" }),
+	findAll: jest.fn().mockReturnValue([{ id: "Anna", name: "Anna", deck: "Anna.ydk" }]),
+	queueBots: jest.fn().mockReturnValue([]),
+	findById: jest.fn().mockReturnValue({ id: "Anna", name: "Anna", deck: "Anna.ydk" }),
+	pickRandom: jest.fn().mockReturnValue({ id: "Anna", name: "Anna", deck: "Anna.ydk" }),
 });
 
 const makeProvider = () => ({
@@ -323,7 +324,7 @@ describe("WindBotJoinStrategy", () => {
 
 				await strategy.handle(ctx);
 
-				expect(repo.findByName).toHaveBeenCalledWith("Gear");
+				expect(repo.findById).toHaveBeenCalledWith("Gear");
 			});
 
 			it("uses null (random bot) for plain 'AI' password", async () => {
@@ -340,7 +341,7 @@ describe("WindBotJoinStrategy", () => {
 			});
 
 			// Multi-token bot-name parsing tests
-			it("parses bot name from 'ai,jtp#Joey' → findByName('Joey')", async () => {
+			it("parses bot name from 'ai,jtp#Joey' → findById('Joey')", async () => {
 				const repo = makeRepo();
 				const mod = makeModule({ repo });
 				const strategy = new WindBotJoinStrategy(mod);
@@ -349,10 +350,10 @@ describe("WindBotJoinStrategy", () => {
 
 				await strategy.handle(ctx);
 
-				expect(repo.findByName).toHaveBeenCalledWith("Joey");
+				expect(repo.findById).toHaveBeenCalledWith("Joey");
 			});
 
-			it("parses bot name from 'nc,ns,ai#joey' → findByName('joey')", async () => {
+			it("parses bot name from 'nc,ns,ai#joey' → findById('joey')", async () => {
 				const repo = makeRepo();
 				const mod = makeModule({ repo });
 				const strategy = new WindBotJoinStrategy(mod);
@@ -361,7 +362,7 @@ describe("WindBotJoinStrategy", () => {
 
 				await strategy.handle(ctx);
 
-				expect(repo.findByName).toHaveBeenCalledWith("joey");
+				expect(repo.findById).toHaveBeenCalledWith("joey");
 			});
 
 			it("uses pickRandom when 'ai' has no '#' segment (no bot name)", async () => {
@@ -374,7 +375,7 @@ describe("WindBotJoinStrategy", () => {
 				await strategy.handle(ctx);
 
 				expect(repo.pickRandom).toHaveBeenCalled();
-				expect(repo.findByName).not.toHaveBeenCalled();
+				expect(repo.findById).not.toHaveBeenCalled();
 			});
 
 			it("uses pickRandom when 'nc,ai' has no '#' segment (no bot name)", async () => {
@@ -387,7 +388,7 @@ describe("WindBotJoinStrategy", () => {
 				await strategy.handle(ctx);
 
 				expect(repo.pickRandom).toHaveBeenCalled();
-				expect(repo.findByName).not.toHaveBeenCalled();
+				expect(repo.findById).not.toHaveBeenCalled();
 			});
 		});
 
@@ -437,7 +438,7 @@ describe("WindBotJoinStrategy", () => {
 
 				await strategy.handle(ctx);
 
-				expect(repo.findByName).toHaveBeenCalledWith("Blackwing");
+				expect(repo.findById).toHaveBeenCalledWith("Blackwing");
 				expect(repo.pickRandom).not.toHaveBeenCalled();
 			});
 		});

@@ -334,7 +334,7 @@ Admission depends on the room state active when `JOIN` fires:
    Watch joins (§9) are the deliberate exception: they resolve by id, not by
    the (name, password) pair, so a wrong password there is an explicit reject
    rather than a fresh room.
-5. The 20-char `pass` ceiling applies to the entire command string; bot names
+5. The 20-char `pass` ceiling applies to the entire command string; bot ids
    are boot-validated against a 13-char budget that assumes short (≤3 chars +
    comma) format tokens.
 

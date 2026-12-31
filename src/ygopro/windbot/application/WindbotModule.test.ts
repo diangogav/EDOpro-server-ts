@@ -1,13 +1,13 @@
 import { WindbotModule, WindbotModuleDeps } from "./WindbotModule";
 import { WindbotData } from "../domain/WindbotData";
 import { WindbotTokenStore } from "../domain/WindbotTokenStore";
-import { FileBotlistRepository } from "../infrastructure/FileBotlistRepository";
 import { WindbotBotlistRepository } from "../domain/WindbotBotlistRepository";
 import { WindbotUnreachableError } from "../domain/WindbotErrors";
 
 // ---------- test helpers ----------
 
 const makeBot = (overrides: Partial<WindbotData> = {}): WindbotData => ({
+	id: "Anna",
 	name: "Anna",
 	deck: "Anna.ydk",
 	...overrides,
@@ -15,7 +15,8 @@ const makeBot = (overrides: Partial<WindbotData> = {}): WindbotData => ({
 
 const makeRepo = (overrides: Partial<WindbotBotlistRepository> = {}): WindbotBotlistRepository => ({
 	findAll: jest.fn().mockReturnValue([makeBot()]),
-	findByName: jest.fn().mockReturnValue(makeBot()),
+	queueBots: jest.fn().mockReturnValue([]),
+	findById: jest.fn().mockReturnValue(makeBot()),
 	pickRandom: jest.fn().mockReturnValue(makeBot()),
 	...overrides,
 });
@@ -135,7 +136,7 @@ describe("WindbotModule", () => {
 			const provider = makeProvider();
 			// pickRandom returns a non-TCG bot; the override must replace its deck.
 			const repo = makeRepo({
-				pickRandom: jest.fn().mockReturnValue(makeBot({ name: "Joey", deck: "JTP" })),
+				pickRandom: jest.fn().mockReturnValue(makeBot({ id: "Joey", name: "Joey", deck: "JTP" })),
 			});
 			const mod = WindbotModule.createForTests(
 				makeDeps({ provider: provider as unknown as WindbotModuleDeps["provider"], repo }),
@@ -153,7 +154,7 @@ describe("WindbotModule", () => {
 		it("uses the bot's own deck when no deckOverride is given", async () => {
 			const provider = makeProvider();
 			const repo = makeRepo({
-				pickRandom: jest.fn().mockReturnValue(makeBot({ name: "Joey", deck: "JTP" })),
+				pickRandom: jest.fn().mockReturnValue(makeBot({ id: "Joey", name: "Joey", deck: "JTP" })),
 			});
 			const mod = WindbotModule.createForTests(
 				makeDeps({ provider: provider as unknown as WindbotModuleDeps["provider"], repo }),
@@ -168,7 +169,7 @@ describe("WindbotModule", () => {
 
 		it("selects random bot when botNameOrNull is null", async () => {
 			const provider = makeProvider();
-			const randomBot = makeBot({ name: "Gear", deck: "Gear.ydk" });
+			const randomBot = makeBot({ id: "Gear", name: "Gear", deck: "Gear.ydk" });
 			const repo = makeRepo({ pickRandom: jest.fn().mockReturnValue(randomBot) });
 			const mod = WindbotModule.createForTests(
 				makeDeps({ provider: provider as unknown as WindbotModuleDeps["provider"], repo }),
@@ -181,7 +182,7 @@ describe("WindbotModule", () => {
 
 		it("forwards the pool param through to repo.pickRandom", async () => {
 			const provider = makeProvider();
-			const randomBot = makeBot({ name: "Blackwing", deck: "EdisonBlackwing" });
+			const randomBot = makeBot({ id: "Blackwing", name: "Blackwing", deck: "EdisonBlackwing" });
 			const repo = makeRepo({ pickRandom: jest.fn().mockReturnValue(randomBot) });
 			const mod = WindbotModule.createForTests(
 				makeDeps({ provider: provider as unknown as WindbotModuleDeps["provider"], repo }),
@@ -238,6 +239,33 @@ describe("WindbotModule", () => {
 			// Room 2 token still exists
 			const count = tokenStore.clearByRoom(2);
 			expect(count).toBe(1);
+		});
+	});
+	describe("pickQueueBot", () => {
+		const queueBot = (id: string): WindbotData => ({ id, name: id, deck: id });
+		const moduleWith = (bots: WindbotData[]): WindbotModule =>
+			WindbotModule.createForTests({
+				enabled: true,
+				repo: {
+					findAll: jest.fn().mockReturnValue(bots),
+					findById: jest.fn().mockReturnValue(null),
+					queueBots: jest.fn().mockReturnValue(bots),
+					pickRandom: jest.fn().mockReturnValue(null),
+				},
+				tokenStore: WindbotTokenStore.createForTests(),
+				provider: { requestJoin: jest.fn() },
+			});
+
+		it("gives one of the format's queue bots, by the random source", () => {
+			const module = moduleWith([queueBot("A"), queueBot("B"), queueBot("C")]);
+
+			expect(module.pickQueueBot("goat", () => 0)?.id).toBe("A");
+			expect(module.pickQueueBot("goat", () => 0.5)?.id).toBe("B");
+			expect(module.pickQueueBot("goat", () => 1)?.id).toBe("C");
+		});
+
+		it("gives null when the format has no queue bot", () => {
+			expect(moduleWith([]).pickQueueBot("goat")).toBeNull();
 		});
 	});
 });

@@ -34,9 +34,10 @@ const makeMessageRepository = () => ({
 });
 
 const makeRepo = () => ({
-	findAll: jest.fn().mockReturnValue([{ name: "Anna", deck: "Anna.ydk" }]),
-	findByName: jest.fn().mockReturnValue({ name: "Anna", deck: "Anna.ydk" }),
-	pickRandom: jest.fn().mockReturnValue({ name: "Anna", deck: "Anna.ydk" }),
+	findAll: jest.fn().mockReturnValue([{ id: "Anna", name: "Anna", deck: "Anna.ydk" }]),
+	queueBots: jest.fn().mockReturnValue([]),
+	findById: jest.fn().mockReturnValue({ id: "Anna", name: "Anna", deck: "Anna.ydk" }),
+	pickRandom: jest.fn().mockReturnValue({ id: "Anna", name: "Anna", deck: "Anna.ydk" }),
 });
 
 const makeProvider = () => ({

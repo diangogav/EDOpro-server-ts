@@ -535,7 +535,7 @@ export const formatRuleMappings: RuleMappings = {
 		},
 	},
 	// "ed" is the short alias of "edison". AI duel join passwords ride the
-	// CTOS_JOIN_GAME utf16[20] "pass" field as "<format-token>,ai#<botlist-name>",
+	// CTOS_JOIN_GAME utf16[20] "pass" field as "<format-token>,ai#<bot-id>",
 	// which silently truncates past 20 chars — see aiOpponents.ts (evolution-card-game).
 	// With the current short bot names, "edison,ai#Blackwing" (19) and even
 	// "edison,ai#Lightsworn" (20) DO fit under that ceiling. "ed" is a

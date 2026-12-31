@@ -19,7 +19,6 @@ import { MatchmakingConnectionFactory } from "@ygopro/matchmaking/application/Ma
 import { MatchmakingConnectionHandler } from "@ygopro/matchmaking/application/MatchmakingConnectionHandler";
 import { MatchmakingQueue } from "@ygopro/matchmaking/application/MatchmakingQueue";
 import { ProvisionMatchRoom } from "@ygopro/matchmaking/application/ProvisionMatchRoom";
-import { pickBotFromRoster } from "@ygopro/matchmaking/domain/MatchmakingBotRoster";
 import { ParticipantChannel, RejectionReason } from "@ygopro/matchmaking/domain/ParticipantChannel";
 import { CLEANUP_INTERVAL_MS, MatchmakingFormat } from "@ygopro/matchmaking/domain/QueueEntry";
 import { Session } from "@ygopro/matchmaking/domain/Session";
@@ -49,8 +48,8 @@ const MATCHMAKING_CTOS_COMMANDS: readonly Commands[] = [
  *
  * - createRankedRoom(format) / createBotRoom(format) → additive YGOProRoom factory
  *   (matchmaking seam), now format-aware via FORMAT_ROOM_TOKEN.
- * - spawnBot(roomId, format) → windbot fire-and-forget, using a (name, deck) identity
- *   pair from MATCHMAKING_BOT_ROSTER so name and deck always come from the same pair.
+ * - spawnBot(roomId, format) → windbot fire-and-forget, with one of the bots the
+ *   catalog marks for that format's queue.
  * - matchHandler → ProvisionMatchRoom, so socket AND poll participants alike are
  *   seated through the exact same provisioning path (one pool, two presences — D11).
  */
@@ -72,17 +71,20 @@ export function bootstrapMatchmaking(logger: Logger): MatchmakingConnectionFacto
 		const room = YGOProRoomList.findById(roomId);
 		if (!room) return;
 
-		// Pick an identity pair from the per-format roster. Name and deck always
-		// come from the same pair (identity coherence). Pass the explicit name so
-		// requestBot finds the right bot by name, and pass deck as deckOverride so
-		// windbot uses the correct deck and deckcode is cleared.
-		const pair = pickBotFromRoster(format);
+		const windbot = WindbotModule.getInstance();
+		const queueBot = windbot.pickQueueBot(format);
+		if (!queueBot) {
+			mmLogger.error(`Matchmaking has no bot for the ${format} queue (room ${roomId})`);
+			AbortMatchmakingRoom.run(room);
+
+			return;
+		}
 
 		// Fire-and-forget, mirroring WindBotJoinStrategy: abort retries once the
 		// room begins teardown. On failure, tear the empty bot room down so it
 		// does not linger in the lobby.
-		void WindbotModule.getInstance()
-			.requestBot(roomId, pair.name, () => room.finalizing, pair.deck)
+		void windbot
+			.requestBot(roomId, queueBot.id, () => room.finalizing)
 			.then(({ bot }) => {
 				room.windbot = { name: bot.name, deck: bot.deck };
 			})

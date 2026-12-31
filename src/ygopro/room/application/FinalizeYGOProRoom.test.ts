@@ -49,7 +49,8 @@ const makeSocket = (closed = true) => ({
 
 const makeRepo = () => ({
 	findAll: jest.fn().mockReturnValue([]),
-	findByName: jest.fn().mockReturnValue(null),
+	queueBots: jest.fn().mockReturnValue([]),
+	findById: jest.fn().mockReturnValue(null),
 	pickRandom: jest.fn().mockReturnValue(null),
 });
 

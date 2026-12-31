@@ -501,7 +501,6 @@
 				"!src/ygopro/windbot/application/WindbotModule.ts",
 				"!src/ygopro/windbot/domain/WindbotErrors.ts",
 				"!src/ygopro/windbot/domain/WindbotTokenStore.ts",
-				"!src/ygopro/windbot/infrastructure/FileBotlistRepository.ts",
 				"!src/ygopro/windbot/infrastructure/HttpWindBotProvider.ts",
 				"!src/ygopro/ygopro/YGOProResourceLoader.ts",
 				"!src/ygopro/ygopro/card-data-with-ot.ts",

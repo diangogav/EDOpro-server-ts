@@ -62,8 +62,12 @@ incidental:
 4. **Plugins** — `bootstrapPlugins(eventBus, ...)` **before any socket opens**,
    because a socket that opens first could publish `GAME_OVER` to a bus with no
    subscribers.
-5. **WindBot** — `bootstrapWindbot` before any listener, so a malformed botlist
-   aborts the boot instead of failing mid-duel.
+5. **WindBot** — `bootstrapWindbot` before any listener, so a missing or
+   malformed bot catalog aborts the boot instead of failing mid-duel. The
+   catalog is `windbot/catalog.json` of the resources (`bots/catalog.json` of
+   evolution-assets): a join command names a bot by its `id`, the bot joins
+   the room under its `name`, and the bots with `queue` fill the ranked queue
+   of their format.
 6. **Matchmaking** — `bootstrapMatchmaking` returns a
    `MatchmakingConnectionFactory` injected into the two YGOPro servers only.
    The EDOPro servers never receive it.

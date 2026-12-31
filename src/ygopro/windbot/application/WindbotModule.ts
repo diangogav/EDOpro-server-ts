@@ -147,6 +147,15 @@ export class WindbotModule {
 		return { token, bot };
 	}
 
+	/** One of the bots that fill the ranked queue of a format, or null when it has none. */
+	pickQueueBot(format: string, random: () => number = Math.random): WindbotData | null {
+		const bots = this.deps.repo.queueBots(format);
+		if (bots.length === 0) {
+			return null;
+		}
+		return bots[Math.min(Math.floor(random() * bots.length), bots.length - 1)];
+	}
+
 	consumeToken(token: string): WindbotTokenPayload {
 		return this.consumeTokenUseCase.execute(token);
 	}
