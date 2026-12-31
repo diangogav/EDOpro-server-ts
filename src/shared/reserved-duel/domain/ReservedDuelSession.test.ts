@@ -145,3 +145,119 @@ describe("ReservedDuelSession", () => {
 		expect(session.botSeat(undefined)).toBe(1);
 	});
 });
+
+describe("ReservedDuelSession with a lobby kept open until a deadline", () => {
+	const T0 = Date.parse("2027-01-07T00:02:00.000Z");
+	const DEADLINE = Date.parse("2027-01-07T00:07:00.000Z");
+	const at = (seconds: number): number => T0 + seconds * 1000;
+	const open = (deadline: number | null = DEADLINE): ReservedDuelSession => {
+		const base = makeReservation();
+
+		return new ReservedDuelSession(
+			makeReservation({
+				options: {
+					...base.options,
+					lobby: "open_until_deadline",
+					...(deadline === null ? {} : { lobbyDeadlineAt: deadline }),
+				},
+			}),
+			makeRecorder(),
+		);
+	};
+
+	it("waits until the deadline the reservation names, within a second and an hour", () => {
+		expect(open().lobbyDelayMs(at(0))).toBe(300_000);
+		expect(open().lobbyDelayMs(at(299.5))).toBe(1000);
+		expect(open().lobbyDelayMs(at(400))).toBe(1000);
+		expect(open(at(3 * 3600)).lobbyDelayMs(at(0))).toBe(3_600_000);
+	});
+
+	it("falls back to the lobby timeout with no deadline, and for a lobby that closes when empty", () => {
+		expect(open(null).lobbyDelayMs(at(0))).toBe(120_000);
+		expect(new ReservedDuelSession(makeReservation(), makeRecorder()).lobbyDelayMs(at(0))).toBe(
+			120_000,
+		);
+	});
+
+	it("does not keep the lobby open for a reservation with a bot seat", () => {
+		const base = makeReservation();
+		const session = new ReservedDuelSession(
+			makeReservation({
+				participants: [base.participants[0], { seat: 1, kind: "windbot", botName: "Haunted" }],
+				options: { ...base.options, lobby: "open_until_deadline" },
+			}),
+			makeRecorder(),
+		);
+
+		expect(session.keepsLobbyOpen).toBe(false);
+	});
+
+	it("adds up the stays of a seat that leaves and comes back", () => {
+		const session = open();
+		session.seatEntered(0, at(0));
+		session.seatEntered(0, at(5));
+		session.seatLeft(0, at(40));
+		session.seatLeft(0, at(50));
+		session.seatEntered(0, at(100));
+
+		expect(session.presenceMs(0, at(130))).toBe(70_000);
+		expect(session.presenceMs(1, at(130))).toBe(0);
+	});
+
+	it("gives the lobby to the one seat that is inside at the deadline", () => {
+		const session = open();
+		session.seatEntered(0, at(0));
+		session.seatLeft(0, at(240));
+		session.seatEntered(1, at(290));
+
+		expect(session.lobbyVerdict([1], [], at(300))).toEqual({ seat: 0, reason: "lobby_absent" });
+	});
+
+	it("gives it to the seat that waited longer when nobody is inside", () => {
+		const session = open();
+		session.seatEntered(0, at(0));
+		session.seatLeft(0, at(240));
+		session.seatEntered(1, at(250));
+		session.seatLeft(1, at(280));
+
+		expect(session.lobbyVerdict([], [], at(300))).toEqual({ seat: 1, reason: "lobby_outwaited" });
+	});
+
+	it("gives it to the only seat that ever came when nobody is inside", () => {
+		const session = open();
+		session.seatEntered(1, at(10));
+		session.seatLeft(1, at(12));
+
+		expect(session.lobbyVerdict([], [], at(300))).toEqual({ seat: 0, reason: "lobby_outwaited" });
+	});
+
+	it("breaks equal waits against the seat that came later", () => {
+		const session = open();
+		session.seatEntered(1, at(0));
+		session.seatLeft(1, at(60));
+		session.seatEntered(0, at(100));
+		session.seatLeft(0, at(160));
+
+		expect(session.lobbyVerdict([], [], at(300))).toEqual({ seat: 0, reason: "lobby_outwaited" });
+	});
+
+	it("decides between two seats inside by who is ready, then by who waited longer", () => {
+		const session = open();
+		session.seatEntered(0, at(0));
+		session.seatEntered(1, at(200));
+
+		expect(session.lobbyVerdict([0, 1], [1], at(300))).toEqual({
+			seat: 0,
+			reason: "lobby_unready",
+		});
+		expect(session.lobbyVerdict([0, 1], [], at(300))).toEqual({ seat: 1, reason: "lobby_unready" });
+		expect(session.lobbyVerdict([0, 1], [0, 1], at(300))).toEqual({
+			seat: 1,
+			reason: "lobby_unready",
+		});
+	});
+
+	it("has no verdict when no seat ever entered", () => {
+		expect(open().lobbyVerdict([], [], at(300))).toBeNull();
+	});
+});

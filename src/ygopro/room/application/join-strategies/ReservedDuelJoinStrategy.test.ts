@@ -356,6 +356,22 @@ describe("ReservedDuelJoinStrategy", () => {
 			await expect(strategy.handle(makeCtx("user-2"))).resolves.toBeUndefined();
 		});
 
+		it("may come back to a taken seat when the lobby stays open until its deadline", async () => {
+			const repository = makeRepository();
+			const closing = twoHumans(false);
+			const reservation = {
+				...closing,
+				options: { ...closing.options, lobby: "open_until_deadline" as const },
+			};
+			await openFor(reservation, repository);
+			repository.claimSeat.mockResolvedValue(false);
+			const strategy = new ReservedDuelJoinStrategy(undefined, () =>
+				makeServices(makeStore({ status: "already_claimed_here", reservation }), repository),
+			);
+
+			await expect(strategy.handle(makeCtx("user-2"))).resolves.toBeUndefined();
+		});
+
 		it("is refused once the room is gone (its row is terminal)", async () => {
 			const repository = makeRepository();
 			const strategy = new ReservedDuelJoinStrategy(undefined, () =>

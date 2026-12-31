@@ -41,6 +41,8 @@ A reserved duel is a room the server builds from a reservation written ahead of 
 | `options.spectators` | Watch joins (`w,<roomId>`) admitted or refused. |
 | `options.listed` | `false`: the room stays out of `/api/rooms`, `/api/getrooms` and the `GET-ROOMS` snapshot. Live `ADD-ROOM`, `UPDATE-ROOM` and `REMOVE-ROOM` broadcasts cover every reserved duel, listed or not. A reserved room always reports `canPlay: false`. |
 | `options.lobbyTimeoutSeconds` | The first duel must start within it, or the room ends as `no_show`. |
+| `options.lobby` | Optional. `close_when_empty` (default): the rows above. `open_until_deadline`: before the first duel, nobody leaving ends the room, a seat may come back in, and the room is decided at its deadline (see [Open lobbies](#open-lobbies)). Read only for two human seats; an unknown value makes the reservation unreadable. |
+| `options.lobbyDeadlineAt` | Optional ISO instant, read only with `open_until_deadline`: when the lobby is decided. Unset: `lobbyTimeoutSeconds` after the room opens. The server waits at least 1 s and at most 1 h for it. |
 | `options.turnTimeSeconds` | Optional. Seconds each player has per turn (integer, 60–998), emitted as the `tm` token. Unset: the room's default (450 s). The limit is per turn, not per duel: a reservation cannot cap a duel's total length. |
 
 ### Claim (atomic, `CLAIM_RESERVATION_SCRIPT`)
@@ -64,7 +66,7 @@ Created by the evolution-types migration `CreateReservedDuels1789300000000`.
 | Writer | Write |
 |---|---|
 | Join (first participant), or the server opening a bot-only duel (no seat joined) | `reserved_duels` row (`joined_at`) + participant rows. When the write reports an error the server checks whether the row was committed: if so the room opens; otherwise (or unknown) the room is closed as `room_closed` and the key released |
-| Join (later participant) | `UPDATE reserved_duel_participants SET joined_at … WHERE joined_at IS NULL`; zero rows and no `reconnect` → JOINERROR |
+| Join (later participant) | `UPDATE reserved_duel_participants SET joined_at … WHERE joined_at IS NULL`; zero rows with neither `reconnect` nor an open lobby → JOINERROR |
 | First duel start | `started_at`, `match_id`, only while the row is still open |
 | Plugin `reserved-duels` (`GAME_OVER` with `reservationId`) | `outcome` `decided` / `draw`, `winner_seat`, `reason` (last game's win reason), `duels`, `started_at` when still empty |
 | `FinalizeYGOProRoom` (room closed with no game over) | `outcome = abandoned`, `abandoned_by_seat`, `reason`; `started_at` too when the duel had started, so a quit right after the start is a started duel, never a pre-start void |
@@ -78,9 +80,27 @@ Every terminal write is `… WHERE ended_at IS NULL`, and the core writes an aba
 |---|---|---|
 | `disconnect` | the leaver | a human left (any time without `reconnect`; the last human with it; a cancelled match in the abandon grace) |
 | `no_show` | first absent, else first unready human seat | lobby timeout |
+| `lobby_absent` | the seat that was not in the room | an open lobby's deadline, with the other seat in the room |
+| `lobby_outwaited` | the seat that spent less time in the room | an open lobby's deadline, with nobody in the room |
+| `lobby_unready` | the seat that was not ready, else the one that spent less time in the room | an open lobby's deadline, with both seats in the room |
 | `bot_unavailable` | null | WindBot off, bot request failed, bot dropped, or the lobby timed out with every human ready |
 | `room_closed` | null | any other teardown, or an unplayable reservation (unknown format, format contradicting the mode) |
 | `server_restart` | null | boot sweep |
+
+## Open lobbies
+
+With `options.lobby: "open_until_deadline"` the room of two human seats outlives its players until the first duel starts:
+
+- A human leaving, the last one included, leaves the room and the Redis key in place. The same seat may join again with the same password. Once the first duel has started, leaving follows `options.reconnect` as in any other reserved room.
+- The duel starts as in any reserved room: both seats taken and ready.
+- At the deadline, with no duel started, the room ends as `abandoned` and `abandoned_by_seat` is the seat that lost it:
+  - one seat in the room: the other seat loses (`lobby_absent`);
+  - both in the room: the seat that is not ready loses, else the one that spent less time in the room (`lobby_unready`);
+  - nobody in the room: the seat that spent less time in it loses (`lobby_outwaited`).
+  - Equal times go against the seat that came later. When no seat ever entered, the room ends as `no_show`.
+- "In the room" is a seat taken by an open connection. The time each seat spent there is kept in memory and is lost with the process: after a restart the row is closed as `server_restart`.
+- A seat that never joined keeps `reserved_duel_participants.joined_at` null, so a reader can tell it from one that came and lost the lobby.
+- While nobody is in the room it is left out of the room snapshots, whatever `options.listed` says.
 
 ## Bot-only duels
 

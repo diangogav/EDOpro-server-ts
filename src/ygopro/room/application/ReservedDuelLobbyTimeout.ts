@@ -7,6 +7,9 @@ import { FinalizeYGOProRoom } from "./FinalizeYGOProRoom";
  * Ends a reserved room whose first duel never started within the
  * reservation's lobby timeout: a no-show of the first missing (or never
  * ready) human seat, or an unavailable bot when every human was ready.
+ *
+ * A lobby kept open until a deadline is decided there instead: by who is in
+ * the room at that moment, and by the time each seat spent in it.
  */
 export class ReservedDuelLobbyTimeout {
 	static schedule(room: YGOProRoom): NodeJS.Timeout | null {
@@ -14,7 +17,10 @@ export class ReservedDuelLobbyTimeout {
 		if (!session) {
 			return null;
 		}
-		const timer = setTimeout(() => ReservedDuelLobbyTimeout.expire(room), session.lobbyTimeoutMs);
+		const timer = setTimeout(
+			() => ReservedDuelLobbyTimeout.expire(room),
+			session.lobbyDelayMs(Date.now()),
+		);
 		timer.unref?.();
 
 		return timer;
@@ -28,6 +34,14 @@ export class ReservedDuelLobbyTimeout {
 		const players = room.players as YGOProClient[];
 		const seated = players.filter((player) => !player.socket.closed).map((player) => player.team);
 		const ready = players.filter((player) => player.isReady).map((player) => player.team);
+		if (session.keepsLobbyOpen) {
+			const verdict = session.lobbyVerdict(seated, ready, Date.now());
+			if (verdict) {
+				FinalizeYGOProRoom.run(room, verdict);
+
+				return;
+			}
+		}
 		const seat = session.noShowSeat(seated, ready);
 
 		FinalizeYGOProRoom.run(

@@ -786,6 +786,7 @@ export class YGOProRoom extends YgoRoom {
 		);
 		this._players.push(player);
 		player.socket.roomId = this.id;
+		this.reservedDuel?.seatEntered(player.team, Date.now());
 
 		player.sendMessageToClient(
 			this._messageRepository.typeChangeMessage(player.position, player.host),
@@ -894,7 +895,13 @@ export class YGOProRoom extends YgoRoom {
 	 * broadcasts (ADD/UPDATE/REMOVE-ROOM) cover every room.
 	 */
 	get isListed(): boolean {
-		return !this.reservedDuel || this.reservedDuel.isListed;
+		if (!this.reservedDuel) {
+			return true;
+		}
+		// An open lobby nobody is in right now is not a room to show.
+		const emptyOpenLobby = this.reservedDuel.keepsLobbyOpen && this._players.length === 0;
+
+		return this.reservedDuel.isListed && !emptyOpenLobby;
 	}
 
 	movePlayerToAnotherCellUnsafe(player: YGOProClient): void {
@@ -1158,6 +1165,7 @@ export class YGOProRoom extends YgoRoom {
 
 	playerLeave(player: YGOProClient): void {
 		this.removePlayer(player);
+		this.reservedDuel?.seatLeft(player.team, Date.now());
 		const message = this.messageSender.playerChangeMessage(
 			player.position,
 			PlayerChangeState.LEAVE,

@@ -5,7 +5,11 @@ export type AbandonReason =
 	| "room_closed"
 	| "no_show"
 	| "bot_unavailable"
-	| "server_restart";
+	| "server_restart"
+	// An open lobby reached its deadline with no duel; the seat is the one that lost it.
+	| "lobby_absent"
+	| "lobby_outwaited"
+	| "lobby_unready";
 
 /** Why a reserved room closed without a game over, and which seat caused it (null: nobody). */
 export type ReservedDuelAbandon = {
